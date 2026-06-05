@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Control 360</title>
+    <link rel="stylesheet" href="./control360.css?v=0.4.20" />
+    <link rel="stylesheet" href="./floating-menu.css?v=0.3.1" />
+  </head>
+  <body>
+    <div id="c360StartupOverlay" class="c360-startup-overlay" aria-live="polite">
+      <div class="c360-startup-card">
+        <div class="c360-startup-brand" aria-hidden="true">
+          <span class="brand-logo-text brand-logo-text--light c360-startup-logo">Muestras</span>
+          <span class="c360-startup-shine"></span>
+        </div>
+        <strong>Preparando Control 360</strong>
+        <p id="c360StartupLabel">Cargando preventa…</p>
+        <div class="c360-startup-progress" aria-hidden="true">
+          <span></span>
+        </div>
+      </div>
+    </div>
+    <div class="c360-shell">
+
+      <!-- ── Header ── -->
+      <header class="c360-header panel">
+        <div class="brand-row">
+          <strong class="brand-logo-text">Sistema de Muestras</strong>
+          <div class="header-actions">
+            <span id="c360UserBadge" class="session-badge" hidden></span>
+            <a href="/menu" class="menu-back-link">Volver al menú</a>
+            <div id="c360SucursalWrap" class="branch-selector-wrap" hidden>
+              <label class="branch-selector-field" for="c360Sucursal">
+                <span>Sucursal de trabajo</span>
+                <select id="c360Sucursal" class="branch-selector"></select>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="header-main">
+          <p class="eyebrow">Expedición</p>
+          <h1>Control 360</h1>
+        </div>
+      </header>
+
+      <!-- ── Main ── -->
+      <main id="c360Main" class="c360-content" hidden>
+
+        <!-- Paso 1: Seleccionar preventa -->
+        <section class="panel c360-date-panel">
+          <div class="date-panel-inner">
+            <div class="date-panel-copy">
+              <p class="eyebrow">Preventa del día</p>
+              <h2>Selecciona la preventa a controlar</h2>
+            </div>
+            <div class="date-panel-controls">
+              <div class="date-picker" id="c360DatePickerWrap">
+                <button
+                  id="c360DateButton"
+                  class="c360-date-button"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                >
+                  <span id="c360DateLabel">Seleccionar fecha</span>
+                  <span class="date-affordance" aria-hidden="true">
+                    <span class="date-icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </span>
+                    <span class="date-chevron">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </span>
+                  </span>
+                </button>
+                <input id="c360Date" type="hidden" />
+                <div id="c360DatePopover" class="date-popover" hidden>
+                  <div class="calendar-header">
+                    <button id="c360PrevMonthBtn" class="calendar-nav" type="button" aria-label="Mes anterior">‹</button>
+                    <div id="c360CalendarTitle" class="calendar-title"></div>
+                    <button id="c360NextMonthBtn" class="calendar-nav" type="button" aria-label="Mes siguiente">›</button>
+                  </div>
+                  <div class="calendar-weekdays">
+                    <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                  </div>
+                  <div id="c360CalendarGrid" class="calendar-grid"></div>
+                  <div class="calendar-footer">
+                    <button id="c360TodayBtn" class="calendar-footer-button" type="button">Hoy</button>
+                    <button id="c360CloseCalendarBtn" class="calendar-footer-button" type="button">Cerrar</button>
+                  </div>
+                </div>
+              </div>
+              <button id="c360LoadButton" class="c360-load-button" type="button" disabled>
+                Cargar camiones
+              </button>
+              <button id="c360SummaryButton" class="c360-summary-button" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Resumen diario
+              </button>
+            </div>
+          </div>
+          <p id="c360DateStatus" class="date-status muted" hidden></p>
+        </section>
+
+        <!-- Paso 2: Rail de camiones -->
+        <section id="c360TruckSection" class="c360-truck-section" hidden>
+          <div class="truck-section-header">
+            <div>
+              <p class="eyebrow" id="c360TruckEyebrow">Camiones programados</p>
+              <h2 id="c360TruckTitle">Viajes base</h2>
+            </div>
+            <span id="c360TruckCount" class="truck-count-badge"></span>
+          </div>
+          <!-- Rail único: botón listos + camiones listos + camiones pendientes -->
+          <div id="c360TruckRail" class="truck-rail">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+        </section>
+
+        <!-- Paso 3: Panel de detalle del camión -->
+        <section id="c360DetailPanel" class="panel c360-detail-panel" hidden>
+          <div class="detail-header">
+            <div>
+              <p class="eyebrow">Verificación</p>
+              <h2 id="detailTruckHeading">Camión —</h2>
+            </div>
+            <div class="detail-header-right">
+              <div id="detailProgress" class="detail-progress"></div>
+              <button id="c360DetailClose" class="c360-detail-close-btn" type="button" aria-label="Cerrar detalle del camión">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="c360LoadList" class="load-list"></div>
+
+          <div class="extras-section">
+            <div class="extras-section-head">
+              <p class="extras-eyebrow eyebrow">Checks adicionales</p>
+            </div>
+            <div id="c360ExtrasRow" class="extras-row"></div>
+          </div>
+
+          <div id="c360SaveSection" class="c360-save-section"></div>
+        </section>
+
+      </main>
+
+      <!-- Modal: Resumen diario Control 360 -->
+      <div id="c360SummaryModal" class="c360-summary-overlay" hidden>
+        <div class="c360-summary-panel" role="dialog" aria-modal="true" aria-labelledby="c360SummaryTitle">
+
+          <div class="c360-summary-header">
+            <div class="c360-summary-header-copy">
+              <p class="eyebrow">Control 360</p>
+              <h2 id="c360SummaryTitle" class="c360-summary-title">Resumen diario</h2>
+              <p id="c360SummarySubtitle" class="c360-summary-subtitle muted">—</p>
+            </div>
+            <button class="c360-summary-close" type="button" id="c360SummaryClose" aria-label="Cerrar resumen">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div id="c360SummaryBody" class="c360-summary-body">
+            <!-- Estado vacío por defecto -->
+            <div class="c360-summary-empty">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              <p>Carga una preventa para ver el resumen del día.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Modal: añadir observación manual -->
+      <div id="c360ObsModal" class="c360-modal-overlay" hidden>
+        <div class="c360-modal" role="dialog" aria-modal="true" aria-labelledby="c360ObsModalTitle">
+          <div class="c360-modal-header">
+            <span class="c360-modal-icon" aria-hidden="true">📝</span>
+            <h3 id="c360ObsModalTitle" class="c360-modal-title">Añadir observación manual</h3>
+          </div>
+          <p class="c360-modal-body">Escribe la observación que quieres registrar junto a este camión.</p>
+          <label class="sr-only" for="c360ObsTextarea">Observación manual</label>
+          <textarea
+            id="c360ObsTextarea"
+            class="c360-obs-textarea"
+            name="observacionManual"
+            autocomplete="off"
+            placeholder="Ej: Pallets apilados incorrectamente en carga 3A…"
+            rows="4"
+            maxlength="400"
+          ></textarea>
+          <div class="c360-modal-actions">
+            <button class="c360-modal-cancel" type="button" id="c360ObsCancel">Cancelar</button>
+            <button class="c360-modal-confirm" type="button" id="c360ObsConfirm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Agregar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal de confirmación de guardado con observaciones -->
+      <div id="c360SaveModal" class="c360-modal-overlay" hidden>
+        <div class="c360-modal" role="dialog" aria-modal="true" aria-labelledby="c360ModalTitle">
+          <div class="c360-modal-header">
+            <span class="c360-modal-icon" aria-hidden="true">⚠️</span>
+            <h3 id="c360ModalTitle" class="c360-modal-title">Guardar con observaciones</h3>
+          </div>
+          <p class="c360-modal-body">El registro se guardará con las siguientes observaciones pendientes:</p>
+          <ul id="c360ModalObsList" class="c360-modal-obs-list"></ul>
+          <div class="c360-modal-actions">
+            <button class="c360-modal-cancel" type="button" id="c360ModalCancel">Cancelar</button>
+            <button class="c360-modal-confirm" type="button" id="c360ModalConfirm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Guardar de todas formas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: confirmación borrar control -->
+      <div id="c360DeleteModal" class="c360-modal-overlay" hidden>
+        <div class="c360-modal" role="dialog" aria-modal="true" aria-labelledby="c360DeleteModalTitle">
+          <div class="c360-modal-header">
+            <span class="c360-modal-icon" aria-hidden="true">🗑️</span>
+            <h3 id="c360DeleteModalTitle" class="c360-modal-title">Borrar control de camión</h3>
+          </div>
+          <p class="c360-modal-body" id="c360DeleteModalBody">Se eliminará la revisión guardada. El camión volverá a estado pendiente y deberá revisarse nuevamente.</p>
+          <div class="c360-modal-actions">
+            <button class="c360-modal-cancel" type="button" id="c360DeleteModalCancel">Cancelar</button>
+            <button class="c360-modal-confirm c360-modal-confirm--danger" type="button" id="c360DeleteModalConfirm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              Borrar control
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel bloqueado (sin acceso) -->
+      <section id="c360Blocked" class="panel blocked-panel" hidden>
+        <h2 id="c360BlockedTitle">Sin acceso</h2>
+        <p id="c360BlockedMessage" class="muted"></p>
+        <a href="/menu" class="primary-link">Volver al menú</a>
+      </section>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="./session.js?v=0.7.3"></script>
+    <script src="./navigation.js?v=0.1.6"></script>
+    <script src="./floating-menu.js?v=0.3.4"></script>
+    <script src="./control360.js?v=0.4.21"></script>
+  </body>
+</html>

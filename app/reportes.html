@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Reportes e Indicadores</title>
+    <link rel="stylesheet" href="./reportes.css?v=0.5.5" />
+    <link rel="stylesheet" href="./floating-menu.css?v=0.3.1" />
+  </head>
+  <body>
+
+    <!-- Startup overlay -->
+    <div id="rStartupOverlay" class="r-startup-overlay">
+      <div class="r-startup-card">
+        <span class="r-startup-spinner"></span>
+        <strong>Reportes e Indicadores</strong>
+        <p id="rStartupLabel">Verificando sesión…</p>
+      </div>
+    </div>
+
+    <div class="r-shell">
+
+      <!-- ── Header ── -->
+      <header class="r-header">
+        <div class="r-header-brand">
+          <strong class="brand-logo-text r-brand-logo-text">Sistema de Muestras</strong>
+          <div class="r-header-copy">
+            <h1>Reportes e Indicadores</h1>
+          </div>
+        </div>
+        <div class="r-header-controls header-actions">
+          <span id="rUserBadge" class="r-user-badge" hidden></span>
+          <a href="/menu" class="r-back-link">← Menú</a>
+        </div>
+      </header>
+
+      <!-- Blocked -->
+      <section id="rBlocked" class="r-blocked-panel" hidden>
+        <div class="r-blocked-inner">
+          <p class="r-eyebrow">Acceso restringido</p>
+          <h2 id="rBlockedTitle">Sin acceso</h2>
+          <p id="rBlockedMsg" class="r-muted"></p>
+          <a href="/menu" class="r-btn r-btn-secondary">Volver al menú</a>
+        </div>
+      </section>
+
+      <!-- ── Main ── -->
+      <main id="rMain" hidden>
+
+        <!-- Date picker bar -->
+        <div class="r-controls-bar">
+          <div class="r-datepicker-wrap" id="rDatepickerWrap">
+            <button class="r-date-display" id="rDateDisplay" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="rCalendarDropdown">
+              <svg class="r-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              <span id="rDateLabel">Seleccionar mes</span>
+              <svg class="r-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+
+            <!-- Calendar dropdown -->
+            <div class="r-calendar-dropdown" id="rCalendarDropdown" role="dialog" aria-label="Seleccionar mes o período" hidden>
+              <div class="r-calendar-presets">
+                <button type="button" class="r-preset-btn" data-preset="current">Mes actual</button>
+                <button type="button" class="r-preset-btn" data-preset="previous">Mes anterior</button>
+                <button type="button" class="r-preset-btn" data-preset="last3">Últimos 3 meses</button>
+                <button type="button" class="r-preset-btn" data-preset="year">Año actual</button>
+              </div>
+              <div class="r-calendar-panels">
+                <!-- Month 1 -->
+                <div class="r-calendar-panel" id="rCal1">
+                  <div class="r-cal-nav">
+                    <button type="button" class="r-cal-nav-btn" id="rCalPrev" aria-label="Año anterior">&#8249;</button>
+                    <span class="r-cal-month-label" id="rCal1Label"></span>
+                    <button type="button" class="r-cal-nav-btn" id="rCalNext" aria-label="Año siguiente">&#8250;</button>
+                  </div>
+                  <div class="r-cal-days" id="rCal1Days"></div>
+                </div>
+              </div>
+              <div class="r-calendar-footer">
+                <span class="r-cal-range-label" id="rCalRangeLabel">Elige un mes de inicio</span>
+                <button type="button" class="r-btn r-btn-primary r-btn-sm" id="rCalApply" disabled>Aplicar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sucursal selector (solo admin) -->
+          <div id="rSucursalWrap" class="r-sucursal-wrap" hidden>
+            <label class="r-sucursal-label" for="rSucursalSelect">Sucursal</label>
+            <select id="rSucursalSelect" class="r-sucursal-select">
+              <option value="">Seleccionar sucursal…</option>
+            </select>
+          </div>
+
+          <div id="rLoadingIndicator" class="r-loading-indicator" hidden>
+            <span class="r-loading-dot"></span>
+            <span class="r-loading-dot"></span>
+            <span class="r-loading-dot"></span>
+            <span class="r-loading-text">Cargando…</span>
+          </div>
+        </div>
+
+        <!-- No data state -->
+        <div id="rNoData" class="r-no-data" hidden>
+          <div class="r-no-data-icon">📭</div>
+          <h3>Sin datos para este mes</h3>
+          <p class="r-muted">No hay registros en el mes o rango de meses seleccionado.</p>
+        </div>
+
+        <!-- Tabs -->
+        <div id="rContent" hidden>
+          <div class="r-tabs-bar" role="tablist" aria-label="Secciones del reporte">
+            <button type="button" class="r-tab-btn active" data-tab="revisiones" role="tab" id="rTabBtnRevisiones" aria-selected="true" aria-controls="rTabRevisiones" tabindex="0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+              </svg>
+              Revisiones
+            </button>
+            <button type="button" class="r-tab-btn" data-tab="errores" role="tab" id="rTabBtnErrores" aria-selected="false" aria-controls="rTabErrores" tabindex="-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              Errores
+            </button>
+            <button type="button" class="r-tab-btn" data-tab="expedicionarios" role="tab" id="rTabBtnExpedicionarios" aria-selected="false" aria-controls="rTabExpedicionarios" tabindex="-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+              </svg>
+              Expedicionarios
+            </button>
+          </div>
+
+          <!-- ── TAB: REVISIONES ── -->
+          <div class="r-tab-panel active" id="rTabRevisiones" role="tabpanel" aria-labelledby="rTabBtnRevisiones" tabindex="0">
+            <div class="r-metric-note" id="rRevisionesNote">
+              <div>
+                <span class="r-metric-note-label">Cómo se calcula</span>
+                <p id="rRevisionesNoteText">Camiones programados por día en preventa, primer viaje. Las muestras parciales también suman al total revisado; sus cajas se calculan por equivalente.</p>
+              </div>
+              <span class="r-metric-note-pill" id="rRevisionesCompareText">Comparación: —</span>
+            </div>
+
+            <!-- BLOQUE 1: CAMIONES -->
+            <section class="rv-block" data-block="camiones">
+              <header class="rv-block-head">
+                <div class="rv-block-titleblock">
+                  <h2 class="rv-block-title">Camiones</h2>
+                  <p class="rv-block-sub">Cobertura de la flota programada en el período.</p>
+                </div>
+                <div class="rv-hero-metric" id="rvHeroCamiones">
+                  <span class="rv-hero-label">% Cobertura</span>
+                  <span class="rv-hero-value" id="kCobertura" data-countup="0" data-suffix="%">—</span>
+                  <div class="rv-progress" aria-hidden="true"><span class="rv-progress-fill" id="kCoberturaBar"></span></div>
+                </div>
+              </header>
+
+              <div class="rv-kpi-row">
+                <article class="rv-kpi">
+                  <span class="rv-kpi-label">Revisados</span>
+                  <span class="rv-kpi-value" id="kCamRev" data-countup="0">—</span>
+                  <span class="rv-kpi-delta" id="kCamRevDelta"></span>
+                  <span class="rv-kpi-foot" id="kCamRevSub"></span>
+                </article>
+                <article class="rv-kpi">
+                  <span class="rv-kpi-label">Programados</span>
+                  <span class="rv-kpi-value" id="kCamActivos" data-countup="0">—</span>
+                  <span class="rv-kpi-delta" id="kCamActivosDelta"></span>
+                  <span class="rv-kpi-foot" id="kCamActivosSub">Camiones programados en el período.</span>
+                </article>
+                <article class="rv-kpi rv-kpi-warning">
+                  <span class="rv-kpi-label">Camiones con error</span>
+                  <span class="rv-kpi-value" id="kCamError" data-countup="0">—</span>
+                  <span class="rv-kpi-delta" id="kCamErrorDelta"></span>
+                  <span class="rv-kpi-foot" id="kCamErrorSub">— de los revisados.</span>
+                </article>
+                <article class="rv-kpi rv-kpi-danger">
+                  <span class="rv-kpi-label">Pendientes de revisar</span>
+                  <span class="rv-kpi-value" id="kSinRevisar" data-countup="0">—</span>
+                  <span class="rv-kpi-foot" id="kSinRevisarSub">Programados sin muestra registrada.</span>
+                </article>
+              </div>
+
+            </section>
+
+            <!-- BLOQUE 2: TICKETS -->
+            <section class="rv-block" data-block="tickets">
+              <header class="rv-block-head">
+                <div class="rv-block-titleblock">
+                  <h2 class="rv-block-title">Tickets</h2>
+                  <p class="rv-block-sub">Avance del conteo a nivel de ticket sobre lo programado.</p>
+                </div>
+                <div class="rv-hero-metric" id="rvHeroTickets">
+                  <span class="rv-hero-label">% Tickets revisados</span>
+                  <span class="rv-hero-value" id="kTicketsPctRev" data-countup="0" data-suffix="%">—</span>
+                  <div class="rv-progress" aria-hidden="true"><span class="rv-progress-fill" id="kTicketsPctRevBar"></span></div>
+                </div>
+              </header>
+
+              <div class="rv-kpi-row">
+                <article class="rv-kpi">
+                  <span class="rv-kpi-label">Revisados</span>
+                  <span class="rv-kpi-value" id="kTickets" data-countup="0">—</span>
+                  <span class="rv-kpi-delta" id="kTicketsDelta"></span>
+                  <span class="rv-kpi-foot">Tickets contados en muestras.</span>
+                </article>
+                <article class="rv-kpi">
+                  <span class="rv-kpi-label">Programados</span>
+                  <span class="rv-kpi-value" id="kTicketsProg" data-countup="0">—</span>
+                  <span class="rv-kpi-foot" id="kTicketsProgSub">Tickets programados en preventa.</span>
+                </article>
+                <article class="rv-kpi rv-kpi-warning">
+                  <span class="rv-kpi-label">Tickets con error</span>
+                  <span class="rv-kpi-value" id="kTicketsError" data-countup="0">—</span>
+                  <span class="rv-kpi-foot">Tickets en cargas con error.</span>
+                </article>
+                <article class="rv-kpi rv-kpi-accent">
+                  <span class="rv-kpi-label">% Con error</span>
+                  <span class="rv-kpi-value" id="kTicketsPctError" data-countup="0" data-suffix="%">—</span>
+                  <span class="rv-kpi-foot">Sobre tickets revisados.</span>
+                </article>
+              </div>
+            </section>
+
+            <!-- BLOQUE 3: CAJAS -->
+            <section class="rv-block" data-block="cajas">
+              <header class="rv-block-head">
+                <div class="rv-block-titleblock">
+                  <h2 class="rv-block-title">Cajas</h2>
+                  <p class="rv-block-sub">Volumen de cajas controladas (incluye equivalente para muestras parciales).</p>
+                </div>
+                <div class="rv-hero-metric" id="rvHeroCajas">
+                  <span class="rv-hero-label">% Cajas revisadas</span>
+                  <span class="rv-hero-value" id="kCajasPctRev" data-countup="0" data-suffix="%">—</span>
+                  <div class="rv-progress" aria-hidden="true"><span class="rv-progress-fill" id="kCajasPctRevBar"></span></div>
+                </div>
+              </header>
+
+              <div class="rv-kpi-row rv-kpi-row-5">
+                <article class="rv-kpi">
+                  <span class="rv-kpi-label">
+                    Revisadas
+                    <span class="rv-info">
+                      <button type="button" class="rv-info-dot" aria-describedby="kCajasRevTip" aria-label="Cómo se calculan las cajas revisadas">i</button>
+                      <span id="kCajasRevTip" role="tooltip" class="rv-info-tip">Total = cajas programadas. Parcial = cajas × tickets revisados ÷ tickets programados.</span>
+                    </span>
+                  </span>
+                  <span class="rv-kpi-value" id="kCajasRev" data-countup="0">—</span>
+                  <span class="rv-kpi-foot" id="kCajasRevSub">Incluye equivalente parcial.</span>
+                </article>
+                <article class="rv-kpi">
+                  <span class="rv-kpi-label">Programadas</span>
+                  <span class="rv-kpi-value" id="kCajasProg" data-countup="0">—</span>
+                  <span class="rv-kpi-foot" id="kCajasProgSub">Cajas programadas en preventa.</span>
+                </article>
+                <article class="rv-kpi rv-kpi-warning">
+                  <span class="rv-kpi-label">Faltantes</span>
+                  <span class="rv-kpi-value" id="kCajasFalt" data-countup="0">—</span>
+                  <span class="rv-kpi-foot">Cajas registradas como faltante.</span>
+                </article>
+                <article class="rv-kpi">
+                  <span class="rv-kpi-label">Sobrantes</span>
+                  <span class="rv-kpi-value" id="kCajasSob" data-countup="0">—</span>
+                  <span class="rv-kpi-foot">Cajas registradas como sobrante.</span>
+                </article>
+                <article class="rv-kpi rv-kpi-accent">
+                  <span class="rv-kpi-label">% Cajas con error</span>
+                  <span class="rv-kpi-value" id="kCajasPctError" data-countup="0" data-suffix="%">—</span>
+                  <span class="rv-kpi-foot">Errores ÷ revisadas.</span>
+                </article>
+              </div>
+            </section>
+
+            <!-- BLOQUE 4: CARGAS -->
+            <section class="rv-block" data-block="cargas">
+              <header class="rv-block-head">
+                <div class="rv-block-titleblock">
+                  <h2 class="rv-block-title">Cargas</h2>
+                  <p class="rv-block-sub">Avance por carga programada (paletas o agrupaciones).</p>
+                </div>
+                <div class="rv-hero-metric" id="rvHeroCargas">
+                  <span class="rv-hero-label">% Cargas revisadas</span>
+                  <span class="rv-hero-value" id="kCargasPctRev" data-countup="0" data-suffix="%">—</span>
+                  <div class="rv-progress" aria-hidden="true"><span class="rv-progress-fill" id="kCargasPctRevBar"></span></div>
+                </div>
+              </header>
+
+              <div class="rv-kpi-row">
+                <article class="rv-kpi">
+                  <span class="rv-kpi-label">Revisadas</span>
+                  <span class="rv-kpi-value" id="kCargasRev" data-countup="0">—</span>
+                  <span class="rv-kpi-foot">Cargas con muestra registrada.</span>
+                </article>
+                <article class="rv-kpi">
+                  <span class="rv-kpi-label">Programadas</span>
+                  <span class="rv-kpi-value" id="kCargasProg" data-countup="0">—</span>
+                  <span class="rv-kpi-foot" id="kCargasProgSub">Cargas programadas en preventa.</span>
+                </article>
+                <article class="rv-kpi rv-kpi-warning">
+                  <span class="rv-kpi-label">Cargas con error</span>
+                  <span class="rv-kpi-value" id="kCargasError" data-countup="0">—</span>
+                  <span class="rv-kpi-foot">Cargas con al menos un error.</span>
+                </article>
+                <article class="rv-kpi rv-kpi-accent">
+                  <span class="rv-kpi-label">% Con error</span>
+                  <span class="rv-kpi-value" id="kCargasPctError" data-countup="0" data-suffix="%">—</span>
+                  <span class="rv-kpi-foot">Sobre cargas revisadas.</span>
+                </article>
+              </div>
+            </section>
+
+            <!-- BLOQUE 5: COMPORTAMIENTO OPERATIVO -->
+            <section class="rv-block rv-block-ops" data-block="ops">
+              <header class="rv-block-head">
+                <div class="rv-block-titleblock">
+                  <h2 class="rv-block-title">Comportamiento operativo</h2>
+                  <p class="rv-block-sub">Cuándo y cómo se concentra el trabajo de revisión.</p>
+                </div>
+              </header>
+
+              <div class="rv-charts">
+                <div class="rv-chart-card rv-chart-wide">
+                  <div class="rv-chart-head">
+                    <h3 class="rv-chart-title">Programado vs revisado por día</h3>
+                    <span class="rv-chart-hint">Detecta atrasos por día</span>
+                  </div>
+                  <canvas id="chartProgVsRev"></canvas>
+                </div>
+
+                <div class="rv-chart-card">
+                  <div class="rv-chart-head">
+                    <h3 class="rv-chart-title">Hora de registro</h3>
+                    <span class="rv-chart-hint">Cuándo se levantan las muestras</span>
+                  </div>
+                  <canvas id="chartHistHora"></canvas>
+                </div>
+
+                <div class="rv-chart-card">
+                  <div class="rv-chart-head">
+                    <h3 class="rv-chart-title">Cobertura por turno</h3>
+                    <span class="rv-chart-hint">Distribución entre turnos</span>
+                  </div>
+                  <canvas id="chartRevTurno"></canvas>
+                </div>
+
+                <div class="rv-chart-card rv-chart-wide">
+                  <div class="rv-chart-head">
+                    <h3 class="rv-chart-title">Mapa día × hora · muestras registradas</h3>
+                    <span class="rv-chart-hint">Cuándo se concentra el trabajo</span>
+                  </div>
+                  <div class="rv-heatmap-wrap">
+                    <canvas id="heatmapRev"></canvas>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- ── TAB: ERRORES ── -->
+          <div class="r-tab-panel" id="rTabErrores" role="tabpanel" aria-labelledby="rTabBtnErrores" tabindex="0">
+            <div class="r-metric-note" id="rErroresNote">
+              <div>
+                <span class="r-metric-note-label">Alcance del reporte</span>
+                <p id="rErroresNoteText">Errores valorizados de muestras totales (excluye parciales y cross-docking). El detalle por persona y caja está disponible en Control&nbsp;360.</p>
+              </div>
+              <span class="r-metric-note-pill" id="rErroresCompareText">Comparación: —</span>
+            </div>
+
+            <!-- BLOQUE 1: RESUMEN EJECUTIVO -->
+            <section class="rv-block" data-block="errores-hero">
+              <header class="rv-block-head">
+                <div class="rv-block-titleblock">
+                  <h2 class="rv-block-title">Impacto financiero</h2>
+                  <p class="rv-block-sub">Resumen económico de los errores del período. Foco en pesos en riesgo, no en cantidad.</p>
+                </div>
+                <div class="rv-hero-metric" id="rvHeroErrores">
+                  <span class="rv-hero-label">$ Neto en riesgo</span>
+                  <span class="rv-hero-value rv-hero-value-money" id="kErrNetoHero">—</span>
+                  <span class="rv-kpi-delta" id="kErrNetoSign"></span>
+                </div>
+              </header>
+
+              <div class="rv-kpi-row rv-kpi-row-5">
+                <article class="rv-kpi rv-kpi-danger">
+                  <span class="rv-kpi-label">$ Faltantes</span>
+                  <span class="rv-kpi-value rv-kpi-value-money" id="kErrValFaltante">—</span>
+                  <span class="rv-kpi-foot" id="kErrValFaltanteSub">Producto no enviado.</span>
+                </article>
+                <article class="rv-kpi rv-kpi-success">
+                  <span class="rv-kpi-label">$ Sobrantes</span>
+                  <span class="rv-kpi-value rv-kpi-value-money" id="kErrValSobrante">—</span>
+                  <span class="rv-kpi-foot" id="kErrValSobranteSub">Producto sin facturar.</span>
+                </article>
+                <article class="rv-kpi rv-kpi-accent">
+                  <span class="rv-kpi-label">Errores detectados</span>
+                  <span class="rv-kpi-value" id="kErrTotal" data-countup="0">—</span>
+                  <span class="rv-kpi-delta" id="kErrTotalDelta"></span>
+                  <span class="rv-kpi-foot" id="kErrTotalSub">Vs mes anterior.</span>
+                </article>
+                <article class="rv-kpi">
+                  <span class="rv-kpi-label">$ Prom. por error</span>
+                  <span class="rv-kpi-value rv-kpi-value-money" id="kErrPromedio">—</span>
+                  <span class="rv-kpi-foot" id="kErrPromedioSub">Intensidad del error.</span>
+                </article>
+                <article class="rv-kpi rv-kpi-warning">
+                  <span class="rv-kpi-label">Días con error</span>
+                  <span class="rv-kpi-value" id="kErrDiasRatio">—</span>
+                  <span class="rv-kpi-foot" id="kErrDiasRatioSub">Frecuencia en el período.</span>
+                </article>
+              </div>
+
+              <div class="r-insight-bar rv-insight-inline" id="rProductoTop" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                <span>Producto crítico del período: <strong id="rProductoTopNombre"></strong></span>
+              </div>
+            </section>
+
+            <!-- BLOQUE 2: TENDENCIA MENSUAL -->
+            <section class="rv-block" data-block="errores-trend">
+              <header class="rv-block-head">
+                <div class="rv-block-titleblock">
+                  <h2 class="rv-block-title">Tendencia · últimos 6 meses</h2>
+                  <p class="rv-block-sub">Evolución de los errores detectados mes a mes. El mes seleccionado aparece destacado.</p>
+                </div>
+                <div class="rv-trend-stats" id="rvTrendStats">
+                  <div class="rv-trend-pill">
+                    <span class="rv-trend-pill-label">Mejor mes</span>
+                    <span class="rv-trend-pill-value" id="kTrendMejor">—</span>
+                  </div>
+                  <div class="rv-trend-pill rv-trend-pill-danger">
+                    <span class="rv-trend-pill-label">Peor mes</span>
+                    <span class="rv-trend-pill-value" id="kTrendPeor">—</span>
+                  </div>
+                  <div class="rv-trend-pill">
+                    <span class="rv-trend-pill-label">Promedio 6M</span>
+                    <span class="rv-trend-pill-value" id="kTrendProm">—</span>
+                  </div>
+                </div>
+              </header>
+
+              <div class="rv-charts">
+                <div class="rv-chart-card rv-chart-wide">
+                  <div class="rv-chart-head">
+                    <h3 class="rv-chart-title">Errores y $ impacto por mes</h3>
+                    <span class="rv-chart-hint">Barras: cantidad · Línea: $ neto en riesgo</span>
+                  </div>
+                  <canvas id="chartErrTendencia"></canvas>
+                </div>
+              </div>
+            </section>
+
+            <!-- BLOQUE 3: COMPOSICIÓN -->
+            <section class="rv-block" data-block="errores-composicion">
+              <header class="rv-block-head">
+                <div class="rv-block-titleblock">
+                  <h2 class="rv-block-title">Composición</h2>
+                  <p class="rv-block-sub">Cómo se distribuyen los errores por tipo y por turno.</p>
+                </div>
+              </header>
+
+              <div class="rv-charts">
+                <div class="rv-chart-card">
+                  <div class="rv-chart-head">
+                    <h3 class="rv-chart-title">Tipo de error</h3>
+                    <span class="rv-chart-hint">Distribución porcentual</span>
+                  </div>
+                  <canvas id="chartTipoError"></canvas>
+                </div>
+                <div class="rv-chart-card">
+                  <div class="rv-chart-head">
+                    <h3 class="rv-chart-title">Tipo de error por turno</h3>
+                    <span class="rv-chart-hint">Concentración por turno</span>
+                  </div>
+                  <canvas id="chartErrTurno"></canvas>
+                </div>
+              </div>
+            </section>
+
+            <!-- BLOQUE 4: CONCENTRACIÓN -->
+            <section class="rv-block" data-block="errores-concentracion">
+              <header class="rv-block-head">
+                <div class="rv-block-titleblock">
+                  <h2 class="rv-block-title">Dónde se concentran</h2>
+                  <p class="rv-block-sub">Top productos y pickings con más errores en el período.</p>
+                </div>
+              </header>
+
+              <div class="rv-charts">
+                <div class="rv-chart-card">
+                  <div class="rv-chart-head">
+                    <h3 class="rv-chart-title">Top 10 productos con error</h3>
+                    <span class="rv-chart-hint">Por cantidad de errores</span>
+                  </div>
+                  <canvas id="chartErrProductos"></canvas>
+                </div>
+                <div class="rv-chart-card">
+                  <div class="rv-chart-head">
+                    <h3 class="rv-chart-title">Errores por picking</h3>
+                    <span class="rv-chart-hint">Ranking de líneas</span>
+                  </div>
+                  <canvas id="chartErrPicking"></canvas>
+                </div>
+              </div>
+            </section>
+
+            <!-- BLOQUE 5: PATRONES TEMPORALES -->
+            <section class="rv-block" data-block="errores-patrones">
+              <header class="rv-block-head">
+                <div class="rv-block-titleblock">
+                  <h2 class="rv-block-title">Patrones temporales</h2>
+                  <p class="rv-block-sub">Cuándo aparecen los errores: por día y por hora.</p>
+                </div>
+              </header>
+
+              <div class="rv-charts">
+                <div class="rv-chart-card rv-chart-wide">
+                  <div class="rv-chart-head">
+                    <h3 class="rv-chart-title">Mapa día de la semana × hora de registro</h3>
+                    <span class="rv-chart-hint">Picos de detección</span>
+                  </div>
+                  <div class="rv-heatmap-wrap">
+                    <canvas id="heatmapErr"></canvas>
+                  </div>
+                </div>
+                <div class="rv-chart-card rv-chart-wide">
+                  <div class="rv-chart-head">
+                    <h3 class="rv-chart-title">Errores por día del período</h3>
+                    <span class="rv-chart-hint">Evolución diaria</span>
+                  </div>
+                  <canvas id="chartErrDia"></canvas>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- ── TAB: EXPEDICIONARIOS ── -->
+          <div class="r-tab-panel" id="rTabExpedicionarios" role="tabpanel" aria-labelledby="rTabBtnExpedicionarios" tabindex="0">
+            <div class="r-kpi-grid r-kpi-grid-3">
+              <div class="r-kpi-card r-kpi-accent">
+                <span class="r-kpi-label">Expedicionario destacado</span>
+                <span class="r-kpi-value r-kpi-value-name" id="kExpTop">—</span>
+                <span class="r-kpi-sub" id="kExpTopSub"></span>
+              </div>
+              <div class="r-kpi-card">
+                <span class="r-kpi-label">Total expedicionarios</span>
+                <span class="r-kpi-value" id="kExpTotal">—</span>
+              </div>
+              <div class="r-kpi-card">
+                <span class="r-kpi-label">Promedio errores/exp.</span>
+                <span class="r-kpi-value" id="kExpPromedio">—</span>
+              </div>
+            </div>
+
+            <div class="r-charts-grid">
+              <div class="r-chart-card r-chart-full">
+                <h3 class="r-chart-title">Errores descubiertos por expedicionario</h3>
+                <canvas id="chartExpErrores"></canvas>
+              </div>
+              <div class="r-chart-card r-chart-full">
+                <h3 class="r-chart-title">Muestras realizadas por expedicionario</h3>
+                <canvas id="chartExpMuestras"></canvas>
+              </div>
+            </div>
+
+            <div class="r-table-card">
+              <h3 class="r-table-title">Ranking completo</h3>
+              <div class="r-table-wrap">
+                <table class="r-table" id="rExpTable">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Expedicionario</th>
+                      <th>Muestras</th>
+                      <th>Errores</th>
+                      <th>$ Valor</th>
+                      <th>Tasa</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rExpTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /rContent -->
+      </main>
+
+      <!-- Anuncios para lectores de pantalla -->
+      <div class="r-sr-only" id="rSrLive" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="./session.js?v=0.7.3"></script>
+    <script src="./navigation.js?v=0.1.6"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="./floating-menu.js?v=0.3.4"></script>
+    <script src="./reportes.js?v=0.5.5"></script>
+  </body>
+</html>

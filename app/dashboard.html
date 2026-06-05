@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard de muestras</title>
+    <link rel="stylesheet" href="./dashboard.css?v=0.7.45" />
+    <link rel="stylesheet" href="./floating-menu.css?v=0.3.1" />
+  </head>
+  <body>
+    <div id="dashboardStartupOverlay" class="dashboard-startup-overlay" aria-live="polite">
+      <div class="dashboard-startup-card">
+        <div class="dashboard-startup-brand" aria-hidden="true">
+          <span class="brand-logo-text brand-logo-text--light dashboard-startup-logo">Muestras</span>
+          <span class="dashboard-startup-shine"></span>
+        </div>
+        <strong>Preparando dashboard</strong>
+        <p id="dashboardStartupLabel">Cargando informe…</p>
+        <div class="dashboard-startup-progress" aria-hidden="true">
+          <span></span>
+        </div>
+        <div class="dashboard-startup-steps" aria-hidden="true">
+          <span>Contexto</span>
+          <span>Indicadores</span>
+          <span>Gráficos</span>
+        </div>
+      </div>
+    </div>
+    <div class="dashboard-shell">
+      <header class="dashboard-header panel">
+        <div class="brand-row">
+          <strong class="brand-logo-text">Sistema de Muestras</strong>
+          <div class="header-actions">
+            <span id="dashboardUserBadge" class="session-badge" hidden></span>
+            <a href="/menu" class="menu-back-link">Menú</a>
+            <div id="dashboardSucursalWrap">
+              <select id="dashboardSucursal" class="branch-selector"></select>
+            </div>
+          </div>
+        </div>
+        <div class="header-content">
+          <p class="eyebrow">Control de operación</p>
+          <div class="title-row">
+            <h1>Informe muestras expedicion.</h1>
+          </div>
+          <p id="dashboardScope" class="muted" hidden>Cargando contexto...</p>
+        </div>
+      </header>
+
+      <main id="dashboardMain" class="dashboard-content" hidden>
+        <section class="panel controls-panel">
+          <div class="controls-upper">
+            <div class="mode-switch" role="tablist" aria-label="Modo dashboard">
+              <button id="dailyModeButton" type="button" class="segment-button is-active" role="tab" aria-selected="true">
+                Diario
+              </button>
+              <button id="monthlyModeButton" type="button" class="segment-button" role="tab" aria-selected="false">
+                Mensual
+              </button>
+            </div>
+          </div>
+
+          <div class="control-fields">
+            <div id="dailyDateWrap" class="field">
+              <span>Fecha preventa</span>
+              <div class="date-picker" data-dashboard-datepicker>
+                <button
+                  id="dailyDateButton"
+                  class="dashboard-date-button"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+	                >
+	                  <span id="dailyDateLabel">Seleccionar fecha</span>
+	                  <span class="date-affordance" aria-hidden="true">
+	                    <span class="date-icon">
+	                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+	                    </span>
+	                    <span class="date-chevron">
+	                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+	                    </span>
+	                  </span>
+	                </button>
+                <input id="dailyDate" type="hidden" />
+                <div id="dailyDatePopover" class="date-popover" hidden>
+                  <div class="calendar-header">
+                    <button id="dailyPrevMonthButton" class="calendar-nav" type="button" aria-label="Mes anterior">‹</button>
+                    <div id="dailyCalendarTitle" class="calendar-title"></div>
+                    <button id="dailyNextMonthButton" class="calendar-nav" type="button" aria-label="Mes siguiente">›</button>
+                  </div>
+                  <div class="calendar-weekdays">
+                    <span>L</span>
+                    <span>M</span>
+                    <span>M</span>
+                    <span>J</span>
+                    <span>V</span>
+                    <span>S</span>
+                    <span>D</span>
+                  </div>
+                  <div id="dailyCalendarGrid" class="calendar-grid"></div>
+                  <div class="calendar-footer">
+                    <button id="dailyTodayButton" class="calendar-footer-button" type="button">Hoy</button>
+                    <button id="dailyCloseCalendarButton" class="calendar-footer-button" type="button">Cerrar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="monthlyDateWrap" class="field" hidden>
+              <span>Mes</span>
+              <div class="date-picker month-picker" data-dashboard-monthpicker>
+                <button
+                  id="monthlyDateButton"
+                  class="dashboard-date-button"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+	                >
+	                  <span id="monthlyDateLabel">Seleccionar mes</span>
+	                  <span class="date-affordance" aria-hidden="true">
+	                    <span class="date-icon">
+	                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+	                    </span>
+	                    <span class="date-chevron">
+	                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+	                    </span>
+	                  </span>
+	                </button>
+                <input id="monthlyDate" type="hidden" />
+                <div id="monthlyDatePopover" class="date-popover month-popover" hidden>
+                  <div class="calendar-header">
+                    <button id="monthlyPrevYearButton" class="calendar-nav" type="button" aria-label="Año anterior">‹</button>
+                    <div id="monthlyCalendarTitle" class="calendar-title"></div>
+                    <button id="monthlyNextYearButton" class="calendar-nav" type="button" aria-label="Año siguiente">›</button>
+                  </div>
+                  <div id="monthlyCalendarGrid" class="month-grid"></div>
+                  <div class="calendar-footer">
+                    <button id="monthlyCurrentButton" class="calendar-footer-button" type="button">Mes actual</button>
+                    <button id="monthlyCloseCalendarButton" class="calendar-footer-button" type="button">Cerrar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="controls-actions-stack">
+              <button id="refreshDashboardButton" type="button" class="primary-button">Actualizar</button>
+            </div>
+          </div>
+          <div class="targets-row">
+            <button id="managePreventaTargetButton" type="button" class="secondary-button">
+              Ingresar viajes y tickets de preventa
+            </button>
+            <button id="copyDashboardImageButton" type="button" class="secondary-button">
+              Copiar informe como imagen
+            </button>
+            <button id="copyDashboardEmailButton" type="button" class="secondary-button">
+              Copiar informe para correo
+            </button>
+            <div id="monthlyViewSwitch" class="monthly-view-toggle" hidden>
+              <span id="monthlyAverageLabel" class="monthly-view-label is-active">Promedios</span>
+              <button id="monthlyViewToggle" type="button" class="apple-switch" role="switch" aria-checked="false" aria-label="Cambiar entre dashboard mensual promedios y acumulado">
+                <span class="apple-switch-track">
+                  <span class="apple-switch-thumb"></span>
+                </span>
+              </button>
+              <span id="monthlyAccumulatedLabel" class="monthly-view-label">Acumulado</span>
+            </div>
+            <span id="preventaTargetStatus" class="muted">Pendiente por ingresar.</span>
+          </div>
+          <p id="dashboardStatus" class="muted">Listo para consultar.</p>
+        </section>
+
+        <section id="dashboardNoData" class="panel no-data-panel" hidden>
+          <h2 id="dashboardNoDataTitle">Sin datos en el periodo seleccionado</h2>
+          <p id="dashboardNoDataMessage" class="muted">Selecciona otro periodo o registra información para visualizar el informe.</p>
+        </section>
+
+        <div id="dashboardExportRegion" class="report-region">
+          <section class="kpi-groups-layout">
+            <!-- Columna Principal: Operación -->
+            <div class="kpi-column-ops">
+              <div class="kpi-ops-stack">
+                <article class="panel kpi-ops-panel kpi-ops-panel--camiones">
+                  <div class="kpi-section">
+                    <div class="kpi-section-header header-title-only">
+                      <h2>Programación</h2>
+                    </div>
+                    <div class="kpi-metrics-grid kpi-metrics-grid--camiones">
+                      <div class="kpi-metric">
+                        <span id="kpiCamionesProgramadosLabel">Primeros viajes programados</span>
+                        <strong id="kpiCamionesProgramados">0</strong>
+                      </div>
+                      <div class="kpi-metric">
+                        <span id="kpiSegundosViajesProgramadosLabel">Recargues programados</span>
+                        <strong id="kpiSegundosViajesProgramados">0</strong>
+                      </div>
+                      <div class="kpi-metric">
+                        <span id="kpiCamionesControladosLabel">Viajes controlados</span>
+                        <strong id="kpiCamionesControlados">0</strong>
+                      </div>
+                      <div class="kpi-metric kpi-metric--emphasis">
+                        <span id="kpiPctCamionesLabel">% Viajes controlados</span>
+                        <strong id="kpiPctCamiones">0%</strong>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="panel kpi-ops-panel kpi-ops-panel--tickets">
+                  <div class="kpi-section kpi-section--tickets">
+                    <div class="kpi-section-header header-title-only">
+                      <h2>Tickets preventa</h2>
+                    </div>
+                    <div class="kpi-metrics-grid kpi-metrics-grid--tickets">
+                      <div class="kpi-metric">
+                        <span id="kpiTicketsPreventaLabel">Tickets preventa</span>
+                        <strong id="kpiTicketsPreventa">0</strong>
+                      </div>
+                      <div class="kpi-metric">
+                        <span id="kpiTicketsControladosLabel">Tickets controlados</span>
+                        <strong id="kpiTicketsControlados">0</strong>
+                      </div>
+                      <div class="kpi-metric kpi-metric--emphasis">
+                        <span id="kpiPctTicketsLabel">% Tickets controlados</span>
+                        <strong id="kpiPctTickets">0%</strong>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Columna Lateral: Impacto -->
+            <div class="kpi-column-impact">
+              <article class="panel kpi-impact-panel">
+                <div class="kpi-section-header header-title-only">
+                  <h2>Errores detectados</h2>
+                </div>
+                <div class="kpi-impact-main">
+                  <div class="kpi-impact-summary">
+                    <span id="kpiPctErroresCamionesLabel">Porcentaje de viajes con error</span>
+                    <div class="kpi-hero-value-wrap">
+                      <strong id="kpiPctErroresCamiones">0.00%</strong>
+                    </div>
+                  </div>
+                  <div class="kpi-impact-details">
+                    <div class="kpi-impact-metric">
+                      <span id="kpiCamionesConErroresLabel">Viajes con errores</span>
+                      <strong id="kpiCamionesConErrores">0</strong>
+                    </div>
+                    <div class="kpi-impact-metric">
+                      <span id="kpiCantidadErroresLabel">Errores detectados</span>
+                      <strong id="kpiCantidadErrores">0</strong>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="charts-grid">
+            <article class="panel chart-card">
+              <div class="panel-header header-title-only">
+                <h2 id="turnoChartTitle">Muestras por turno</h2>
+              </div>
+              <div id="turnoChart" class="bar-list"></div>
+            </article>
+
+            <article class="panel chart-card tipo-error-card">
+              <div class="chart-card-head header-title-only">
+                <div>
+                  <h2 id="tiposErrorTitle">Tipo de error detectado</h2>
+                </div>
+                <button
+                  id="tiposErrorInfoButton"
+                  type="button"
+                  class="chart-info-button"
+                  aria-label="Ver detalle de errores detectados"
+                  title="Ver detalle de errores detectados"
+                >
+                  i
+                </button>
+              </div>
+              <div id="tiposErrorChart" class="bar-list"></div>
+	              <div class="tipos-kpi-row">
+	                <div id="kpiTipoTotalCard" class="tipos-kpi-card tipos-kpi-card--full">
+	                  <span id="kpiTipoTotalLabel">Valor total de errores detectados</span>
+	                  <strong id="kpiTipoTotal">$0</strong>
+	                </div>
+	              </div>
+            </article>
+
+            <article class="panel chart-card top-pickings-card">
+              <div class="panel-header header-title-only">
+                <h2 id="topPickingsTitle">Pickings con más errores de la semana</h2>
+              </div>
+              <div id="topPickingsChart" class="bar-list"></div>
+            </article>
+
+            <div id="camionesSplitStack" class="split-card-stack">
+              <article id="camionesMenosCard" class="panel chart-card split-chart split-chart-card">
+                <div class="chart-card-head header-title-only">
+                  <div>
+                    <h2 id="camionesMenosTitle">Camiones con menos muestras</h2>
+                  </div>
+                  <button
+                    id="camionesMasControladosButton"
+                    type="button"
+                    class="chart-info-button chart-info-button--plus"
+                    aria-label="Ver camiones con más controles"
+                    title="Ver camiones con más controles"
+                  >
+                    +
+                  </button>
+                </div>
+                <div id="camionesMenosChart" class="bar-list"></div>
+              </article>
+
+              <article id="camionesMasCard" class="panel chart-card split-chart split-chart-card">
+                <div class="chart-card-head header-title-only">
+                  <div>
+                    <h2 id="camionesMasErroresTitle">Camiones con más errores</h2>
+                  </div>
+                </div>
+                <div id="camionesMasErroresChart" class="bar-list"></div>
+              </article>
+            </div>
+
+            <article id="muestrasPorDiaCard" class="panel chart-card full-width" hidden>
+              <div class="panel-header">
+                <h2>Muestras por día</h2>
+                <p class="chart-meta">Día del mes</p>
+              </div>
+              <div id="muestrasPorDiaChart" class="bar-list"></div>
+            </article>
+
+            <article id="camionesControladosDiaCard" class="panel chart-card full-width" hidden>
+              <div class="panel-header">
+                <h2>Camiones controlados en la preventa</h2>
+              </div>
+              <div id="camionesControladosDiaChart" class="truck-pill-list"></div>
+            </article>
+          </section>
+        </div>
+      </main>
+
+      <section id="dashboardBlocked" class="panel blocked-panel" hidden>
+        <h2 id="blockedTitle">Sin acceso</h2>
+        <p id="blockedMessage" class="muted"></p>
+        <a href="/" class="primary-link">Volver a ingreso de muestras</a>
+      </section>
+    </div>
+
+    <div id="preventaModal" class="target-modal" hidden>
+      <div class="target-modal-backdrop" data-close-target></div>
+      <div class="target-modal-card" role="dialog" aria-modal="true" aria-labelledby="preventaModalTitle">
+        <div class="target-modal-header">
+          <div>
+            <p class="eyebrow">Preventa</p>
+            <h3 id="preventaModalTitle">Programación del día</h3>
+            <p id="preventaModalScope" class="muted"></p>
+          </div>
+          <button id="preventaModalClose" type="button" class="logout-button">Cerrar</button>
+        </div>
+        <div class="target-fields">
+          <label class="field">
+            <span>Primeros viajes programados</span>
+            <input id="targetCamionesInput" type="number" min="0" step="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Segundos viajes programados</span>
+            <input id="targetSegundosViajesInput" type="number" min="0" step="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            <span>Tickets preventa</span>
+            <input id="targetTicketsInput" type="number" min="0" step="1" inputmode="numeric" />
+          </label>
+        </div>
+        <p id="preventaModalStatus" class="muted"></p>
+        <div class="target-modal-actions">
+          <button id="extractPreventaTargetButton" type="button" class="secondary-button">Extraer desde preventa</button>
+          <button id="savePreventaTargetButton" type="button" class="primary-button">Guardar programación</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="partialSampleModal" class="target-modal" hidden>
+      <div class="target-modal-backdrop" data-close-partial></div>
+      <div class="target-modal-card partial-sample-modal-card" role="dialog" aria-modal="true" aria-labelledby="partialSampleModalTitle">
+        <div class="target-modal-header">
+          <div>
+            <p class="eyebrow">Muestra parcial</p>
+            <h3 id="partialSampleModalTitle">Detalle de trazabilidad</h3>
+            <p id="partialSampleModalSubtitle" class="muted"></p>
+          </div>
+          <button id="partialSampleModalClose" type="button" class="logout-button">Cerrar</button>
+        </div>
+        <div id="partialSampleModalBody" class="partial-sample-modal-body"></div>
+      </div>
+    </div>
+
+    <div id="errorDetailsModal" class="target-modal" hidden>
+      <div class="target-modal-backdrop" data-close-error-details></div>
+      <div class="target-modal-card error-details-modal-card error-overview-modal-card" role="dialog" aria-modal="true" aria-labelledby="errorDetailsModalTitle">
+        <div class="target-modal-header">
+          <div>
+            <p class="eyebrow">Detalle de errores</p>
+            <h3 id="errorDetailsModalTitle">Quiénes se equivocaron</h3>
+            <p id="errorDetailsModalSubtitle" class="muted"></p>
+          </div>
+          <button id="errorDetailsModalClose" type="button" class="logout-button">Cerrar</button>
+        </div>
+        <div id="errorDetailsModalBody" class="error-details-modal-body error-overview-modal-body"></div>
+      </div>
+    </div>
+
+    <div id="pickingDetailsModal" class="target-modal" hidden>
+      <div class="target-modal-backdrop" data-close-picking-details></div>
+      <div class="target-modal-card error-details-modal-card picking-details-modal-card" role="dialog" aria-modal="true" aria-labelledby="pickingDetailsModalTitle">
+        <div class="target-modal-header">
+          <div>
+            <p class="eyebrow">Detalle de picking</p>
+            <h3 id="pickingDetailsModalTitle">Errores del picking</h3>
+            <p id="pickingDetailsModalSubtitle" class="muted"></p>
+          </div>
+          <button id="pickingDetailsModalClose" type="button" class="logout-button">Cerrar</button>
+        </div>
+        <div id="pickingDetailsModalBody" class="error-details-modal-body picking-details-modal-body"></div>
+      </div>
+    </div>
+
+    <div id="topCamionesModal" class="target-modal" hidden>
+      <div class="target-modal-backdrop" data-close-top-camiones></div>
+      <div class="target-modal-card top-camiones-modal-card" role="dialog" aria-modal="true" aria-labelledby="topCamionesModalTitle">
+        <div class="target-modal-header">
+          <div>
+            <p class="eyebrow">Control destacado</p>
+            <h3 id="topCamionesModalTitle">Camiones con más controles</h3>
+            <p id="topCamionesModalSubtitle" class="muted"></p>
+          </div>
+          <button id="topCamionesModalClose" type="button" class="logout-button">Cerrar</button>
+        </div>
+        <div id="topCamionesModalBody" class="top-camiones-modal-body"></div>
+      </div>
+    </div>
+
+    <script src="./data.js?v=0.6.4"></script>
+    <script src="./session.js?v=0.7.3"></script>
+    <script src="./navigation.js?v=0.1.6"></script>
+    <script src="./floating-menu.js?v=0.3.4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="./dashboard.js?v=0.7.45"></script>
+  </body>
+</html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sucursales</title>
+    <link rel="stylesheet" href="./sucursales.css?v=0.7.0" />
+    <link rel="stylesheet" href="./floating-menu.css?v=0.3.1" />
+  </head>
+  <body>
+    <div class="branches-shell">
+      <header class="branches-header panel">
+        <div class="brand-row">
+          <strong class="brand-logo-text">Sistema de Muestras</strong>
+          <div class="header-actions">
+            <span id="branchesUserBadge" class="session-badge" hidden></span>
+            <a href="/menu" class="menu-back-link">Volver al menú</a>
+          </div>
+        </div>
+        <div class="header-main">
+          <p class="eyebrow">Administración</p>
+          <h1>Sucursales</h1>
+          <p class="muted">Administra sucursales con búsqueda rápida, impacto visible y desactivación segura antes del borrado definitivo.</p>
+        </div>
+      </header>
+
+      <main id="branchesMain" class="branches-content" hidden>
+        <section class="panel workspace-panel">
+          <div class="workspace-head">
+            <div>
+              <p class="eyebrow">Flujo rápido</p>
+              <h2>Gestión operativa</h2>
+              <p class="muted">Separa administración y alta para encontrar, editar o desactivar sucursales sin recorrer tarjetas largas.</p>
+            </div>
+            <div class="view-switch" role="tablist" aria-label="Vista del módulo sucursales">
+              <button id="branchesManageTab" class="view-switch-button is-active" type="button" data-view-target="manage" aria-selected="true">Administrar</button>
+              <button id="branchesCreateTab" class="view-switch-button" type="button" data-view-target="create" aria-selected="false">Crear o editar</button>
+            </div>
+          </div>
+
+          <div class="branches-stats">
+            <article class="stat-card">
+              <span class="stat-label">Activas</span>
+              <strong id="branchesStatActive">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Inactivas</span>
+              <strong id="branchesStatInactive">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Resultados</span>
+              <strong id="branchesStatVisible">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Impacto visible</span>
+              <strong id="branchesStatImpact">0</strong>
+            </article>
+          </div>
+        </section>
+
+        <section id="branchesManagePanel" class="panel manage-panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Listado</p>
+              <h2>Administrar sucursales</h2>
+            </div>
+            <div class="section-head-actions">
+              <button id="clearBranchFiltersButton" class="secondary-button" type="button">Limpiar filtros</button>
+              <button id="newBranchShortcutButton" class="primary-button" type="button">Nueva sucursal</button>
+            </div>
+          </div>
+
+          <div class="manage-filters">
+            <label class="field field--search">
+              <span>Buscar</span>
+              <input id="branchSearchInput" type="search" placeholder="Busca por código o nombre" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span>Estado</span>
+              <select id="branchFilterStatus">
+                <option value="active">Solo activas</option>
+                <option value="inactive">Solo inactivas</option>
+                <option value="all">Todas</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Ordenar por</span>
+              <select id="branchSortSelect">
+                <option value="codigo">Código</option>
+                <option value="nombre">Nombre</option>
+                <option value="impact">Impacto</option>
+                <option value="updated">Actualización</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="manage-meta">
+            <p id="branchesResultsSummary" class="muted">Sin resultados cargados.</p>
+          </div>
+
+          <div id="branchesList" class="branch-list"></div>
+        </section>
+
+        <section id="branchesEditorPanel" class="panel editor-panel" hidden>
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Alta y edición</p>
+              <h2 id="branchEditorTitle">Crear sucursal</h2>
+            </div>
+          </div>
+
+          <p id="branchEditorHint" class="muted">Define el centro y nombre. Si la sucursal existe pero está inactiva, se reactivará al guardarla.</p>
+
+          <form id="branchForm" class="editor-grid">
+            <label class="field">
+              <span>Código centro</span>
+              <div class="code-row">
+                <span class="code-prefix">CE</span>
+                <input id="branchCenterNumber" type="text" inputmode="numeric" maxlength="3" placeholder="00" required />
+              </div>
+            </label>
+
+            <label class="field">
+              <span>Nombre sucursal</span>
+              <input id="branchName" type="text" maxlength="120" placeholder="Ej: Concepción" required />
+            </label>
+
+            <article class="code-preview-card">
+              <span class="stat-label">Código final</span>
+              <strong id="branchCodePreview">CE00</strong>
+              <p class="muted">Se normaliza automáticamente al guardar.</p>
+            </article>
+
+            <div class="actions editor-actions">
+              <button id="saveBranchButton" class="primary-button" type="submit">Guardar sucursal</button>
+              <button id="saveBranchAndContinueButton" class="secondary-button" type="submit" data-save-mode="continue">Guardar y crear otra</button>
+              <button id="cancelBranchEditButton" class="secondary-button" type="button" hidden>Cancelar edición</button>
+            </div>
+          </form>
+
+          <p id="branchStatus" class="muted">Listo para administrar sucursales.</p>
+        </section>
+      </main>
+
+      <section id="branchesBlocked" class="panel blocked-panel" hidden>
+        <h2>Sin acceso</h2>
+        <p class="muted">Solo admin puede gestionar sucursales.</p>
+        <a href="/menu" class="menu-back-link">Volver al menú</a>
+      </section>
+    </div>
+
+    <section id="branchActionModal" class="branches-modal" hidden>
+      <div id="branchActionBackdrop" class="branches-modal-backdrop"></div>
+      <article class="panel branches-modal-card" role="dialog" aria-modal="true" aria-labelledby="branchActionTitle">
+        <p class="eyebrow">Confirmación</p>
+        <h3 id="branchActionTitle">Cambiar estado</h3>
+        <p id="branchActionMessage" class="muted"></p>
+        <div class="actions branches-modal-actions">
+          <button id="branchActionCancel" class="secondary-button" type="button">Cancelar</button>
+          <button id="branchActionConfirm" class="primary-button" type="button">Confirmar</button>
+        </div>
+      </article>
+    </section>
+
+    <section id="branchDeleteModal" class="branches-modal" hidden>
+      <div id="branchDeleteBackdrop" class="branches-modal-backdrop"></div>
+      <article class="panel branches-modal-card" role="dialog" aria-modal="true" aria-labelledby="branchDeleteTitle">
+        <p class="eyebrow">Alto riesgo</p>
+        <h3 id="branchDeleteTitle">Eliminar definitivamente</h3>
+        <p id="branchDeleteMessage" class="muted"></p>
+        <div id="branchDeleteImpact" class="delete-impact-grid"></div>
+        <ul id="branchDeleteWarnings" class="warning-list"></ul>
+        <label class="field">
+          <span id="branchDeleteConfirmLabel">Escribe confirmación</span>
+          <input id="branchDeleteConfirmInput" type="text" autocomplete="off" />
+        </label>
+        <label class="ack-row">
+          <input id="branchDeleteAcknowledge" type="checkbox" />
+          <span>Entiendo que esta acción elimina permanentemente todos los datos vinculados.</span>
+        </label>
+        <p id="branchDeleteStatus" class="muted"></p>
+        <div class="actions branches-modal-actions">
+          <button id="branchDeleteCancel" class="secondary-button" type="button">Cancelar</button>
+          <button id="branchDeleteConfirm" class="danger-button" type="button">Eliminar definitivamente</button>
+        </div>
+      </article>
+    </section>
+
+    <script src="./session.js?v=0.7.3"></script>
+    <script src="./navigation.js?v=0.1.6"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="./floating-menu.js?v=0.3.4"></script>
+    <script src="./sucursales.js?v=0.7.0"></script>
+  </body>
+</html>

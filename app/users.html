@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Usuarios</title>
+    <link rel="stylesheet" href="./users.css?v=0.7.0" />
+    <link rel="stylesheet" href="./floating-menu.css?v=0.3.1" />
+  </head>
+  <body>
+    <div class="users-shell">
+
+      <header class="users-header panel">
+        <div class="brand-row">
+          <strong class="brand-logo-text">Sistema de Muestras</strong>
+          <div class="header-actions">
+            <span id="usersUserBadge" class="session-badge" hidden></span>
+            <button id="selfEditBtn" class="self-edit-btn" type="button" hidden>Mi cuenta</button>
+            <a href="/menu" class="menu-back-link">Volver al menú</a>
+          </div>
+        </div>
+        <div class="header-main">
+          <p class="eyebrow">Administración</p>
+          <h1>Usuarios</h1>
+          <p id="usersScope" class="muted">Gestiona accesos, roles y contraseñas por sucursal.</p>
+        </div>
+      </header>
+
+      <main id="usersMain" class="users-content" hidden>
+        <section class="panel users-manager">
+
+          <!-- ── Toolbar ── -->
+          <div class="users-bar">
+            <div class="users-bar-left">
+              <select id="userFilterSucursal" class="users-suc-select" aria-label="Filtrar por sucursal"></select>
+              <div class="users-search-box">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="userSearch" class="users-search-input" placeholder="Buscar nombre o usuario…" autocomplete="off" />
+              </div>
+              <span id="userCountBadge" class="users-count-badge" hidden></span>
+            </div>
+            <button id="userAddBtn" class="users-add-btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nuevo usuario
+            </button>
+          </div>
+
+          <!-- ── Panel de creación rápida ── -->
+          <div id="userAddStrip" class="user-strip" hidden>
+            <p class="strip-label">Nuevo usuario</p>
+            <form id="userAddForm" class="strip-form" autocomplete="off">
+
+              <div class="strip-cell">
+                <label class="strip-field-label" for="addNombre">Nombre</label>
+                <input id="addNombre" class="table-input" type="text" maxlength="150" placeholder="Ej: Juan Pérez" />
+              </div>
+
+              <div class="strip-cell">
+                <label class="strip-field-label" for="addUsername">Usuario</label>
+                <input id="addUsername" class="table-input" type="text" maxlength="40"
+                  autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+                  placeholder="Ej: jperez" />
+              </div>
+
+              <div class="strip-cell">
+                <label class="strip-field-label" for="addRol">Rol</label>
+                <select id="addRol" class="table-select"></select>
+              </div>
+
+              <div class="strip-cell" id="addSucursalCell">
+                <label class="strip-field-label" for="addSucursal">Sucursal</label>
+                <select id="addSucursal" class="table-select"></select>
+              </div>
+
+              <div class="strip-cell">
+                <label class="strip-field-label" for="addPassword">Contraseña</label>
+                <input id="addPassword" class="table-input" type="password" maxlength="100" placeholder="Mínimo 8 caracteres" />
+              </div>
+
+              <div class="strip-cell strip-cell--actions">
+                <label class="strip-field-label">&nbsp;</label>
+                <div class="strip-btns">
+                  <button type="submit" id="addSaveBtn" class="row-btn row-btn--save">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    Guardar
+                  </button>
+                  <button type="button" id="addCancelBtn" class="row-btn row-btn--cancel" aria-label="Cancelar">✕</button>
+                </div>
+              </div>
+
+            </form>
+            <p id="addStatus" class="strip-status" hidden></p>
+          </div>
+
+          <!-- ── Panel editar mi cuenta (admin) ── -->
+          <div id="selfEditStrip" class="user-strip user-strip--self" hidden>
+            <p class="strip-label">Mi cuenta admin</p>
+            <form id="selfEditForm" class="strip-form" autocomplete="off">
+
+              <div class="strip-cell">
+                <label class="strip-field-label" for="selfNombre">Nombre</label>
+                <input id="selfNombre" class="table-input" type="text" maxlength="150" />
+              </div>
+
+              <div class="strip-cell">
+                <label class="strip-field-label" for="selfUsername">Usuario</label>
+                <input id="selfUsername" class="table-input" type="text" maxlength="40"
+                  autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+              </div>
+
+              <div class="strip-cell">
+                <label class="strip-field-label" for="selfCurrentPassword">Contraseña actual</label>
+                <input id="selfCurrentPassword" class="table-input" type="password"
+                  autocomplete="current-password" placeholder="Obligatoria para guardar" />
+              </div>
+
+              <div class="strip-cell">
+                <label class="strip-field-label" for="selfNewPassword">Nueva contraseña</label>
+                <input id="selfNewPassword" class="table-input" type="password"
+                  autocomplete="new-password" placeholder="Opcional" />
+              </div>
+
+              <div class="strip-cell strip-cell--actions">
+                <label class="strip-field-label">&nbsp;</label>
+                <div class="strip-btns">
+                  <button type="submit" id="selfSaveBtn" class="row-btn row-btn--save">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    Guardar
+                  </button>
+                  <button type="button" id="selfCancelBtn" class="row-btn row-btn--cancel" aria-label="Cancelar">✕</button>
+                </div>
+              </div>
+
+            </form>
+            <p id="selfStatus" class="strip-status" hidden></p>
+          </div>
+
+          <!-- ── Tabla de usuarios ── -->
+          <div class="users-table-wrap">
+            <table class="users-table" aria-label="Listado de usuarios">
+              <thead>
+                <tr>
+                  <th class="col-nombre">Nombre</th>
+                  <th class="col-username">Usuario</th>
+                  <th class="col-rol">Rol</th>
+                  <th class="col-sucursal">Sucursal</th>
+                  <th class="col-estado">Estado</th>
+                  <th class="col-actions" aria-label="Acciones"></th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+            <div id="usersEmpty" class="users-empty" hidden>
+              Sin usuarios para este filtro.
+            </div>
+          </div>
+
+          <p id="usersStatus" class="users-status muted" hidden></p>
+
+        </section>
+      </main>
+
+      <section id="usersBlocked" class="panel blocked-panel" hidden>
+        <h2 id="usersBlockedTitle">Sin acceso</h2>
+        <p id="usersBlockedMessage" class="muted"></p>
+        <a href="/menu" class="menu-back-link">Volver al menú</a>
+      </section>
+
+      <!-- Modal genérico (clave temporal, desbloquear) -->
+      <section id="usersModal" class="users-modal" hidden>
+        <div id="usersModalBackdrop" class="users-modal-backdrop"></div>
+        <div class="users-modal-card panel" role="dialog" aria-modal="true" aria-labelledby="usersModalTitle">
+          <p id="usersModalEyebrow" class="eyebrow">Acción</p>
+          <h3 id="usersModalTitle">Confirmar acción</h3>
+          <p id="usersModalMessage" class="muted"></p>
+
+          <label id="usersModalReadonlyField" class="modal-field" hidden>
+            <span id="usersModalReadonlyLabel">Clave temporal</span>
+            <input id="usersModalReadonly" type="text" readonly />
+          </label>
+
+          <p id="usersModalStatus" class="muted" hidden></p>
+
+          <div class="modal-actions">
+            <button id="usersModalCopyFullButton" class="secondary-button modal-copy-full-button" type="button" hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copiar usuario y clave
+            </button>
+            <button id="usersModalCopyButton" class="secondary-button" type="button" hidden>Copiar clave</button>
+            <button id="usersModalCancel" class="secondary-button" type="button">Cancelar</button>
+            <button id="usersModalConfirm" class="primary-button" type="button">Confirmar</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <script src="./session.js?v=0.7.3"></script>
+    <script src="./navigation.js?v=0.1.6"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="./floating-menu.js?v=0.3.4"></script>
+    <script src="./users.js?v=0.7.1"></script>
+  </body>
+</html>

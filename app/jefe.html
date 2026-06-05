@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Controles 360</title>
+    <link rel="stylesheet" href="./jefe.css?v=0.2.4" />
+    <link rel="stylesheet" href="./floating-menu.css?v=0.3.1" />
+  </head>
+  <body>
+
+    <!-- Startup overlay -->
+    <div id="jefeStartupOverlay" class="jefe-startup-overlay">
+      <div class="jefe-startup-card">
+        <span class="jefe-startup-spinner" aria-hidden="true"></span>
+        <strong>Cargando panel</strong>
+        <p id="jefeStartupLabel">Verificando sesión...</p>
+      </div>
+    </div>
+
+    <div class="jefe-shell">
+
+      <!-- ── Header ── -->
+      <header class="panel jefe-header">
+        <div class="jefe-header-top">
+          <strong class="brand-logo-text">Sistema de Muestras</strong>
+          <div class="jefe-header-actions">
+            <span id="jefeUserBadge" class="session-badge" hidden></span>
+            <button id="jefeToggleAllButton" class="jefe-utility-btn" type="button" hidden>Expandir todo</button>
+            <a href="/menu" class="menu-back-link">Volver al menú</a>
+          </div>
+        </div>
+        <div class="jefe-header-copy">
+          <p class="eyebrow">Jefatura de Sucursal</p>
+          <h1>Controles 360</h1>
+          <p id="jefeScopeLabel" class="muted">Cargando datos de la sucursal...</p>
+        </div>
+      </header>
+
+      <!-- ── Blocked ── -->
+      <div id="jefeBlocked" class="panel jefe-blocked" hidden>
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        <h2 id="jefeBlockedTitle">Sin acceso</h2>
+        <p id="jefeBlockedMessage" class="muted">Este módulo está disponible solo para Jefes de Sucursal.</p>
+        <a href="/menu" class="menu-back-link" style="justify-self:center">Volver al menú</a>
+      </div>
+
+      <!-- ── Main ── -->
+      <main id="jefeMain" class="jefe-main" hidden>
+
+        <!-- Controls -->
+        <section class="panel jefe-controls-panel">
+          <div class="jefe-controls-row">
+            <div class="jefe-field">
+              <span>Fecha de preventa</span>
+              <div class="date-picker" data-jefe-datepicker>
+                <button
+                  id="jefeDateButton"
+                  class="dashboard-date-button"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                >
+                  <span id="jefeDateLabel">Seleccionar fecha</span>
+                  <span class="date-affordance" aria-hidden="true">
+                    <span class="date-icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </span>
+                    <span class="date-chevron">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </span>
+                  </span>
+                </button>
+                <input id="jefeDateHidden" type="hidden" />
+                <div id="jefeDatePopover" class="date-popover" hidden>
+                  <div class="calendar-header">
+                    <button id="jefePrevMonthBtn" class="calendar-nav" type="button" aria-label="Mes anterior">‹</button>
+                    <div id="jefeCalendarTitle" class="calendar-title"></div>
+                    <button id="jefeNextMonthBtn" class="calendar-nav" type="button" aria-label="Mes siguiente">›</button>
+                  </div>
+                  <div class="calendar-weekdays">
+                    <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                  </div>
+                  <div id="jefeCalendarGrid" class="calendar-grid"></div>
+                  <div class="calendar-footer calendar-footer--three">
+                    <button id="jefeTodayBtn" class="calendar-footer-button" type="button">Hoy</button>
+                    <button id="jefeAyerBtn" class="calendar-footer-button" type="button">Ayer</button>
+                    <button id="jefeCloseCalendarBtn" class="calendar-footer-button" type="button">Cerrar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button id="jefeLoadButton" class="jefe-load-btn" type="button">Cargar día</button>
+            <p id="jefeLoadStatus" class="muted jefe-load-status" hidden></p>
+          </div>
+        </section>
+
+        <!-- ── Hero ── -->
+        <section id="jefeHeroSection" class="panel jefe-hero" hidden>
+          <div class="jefe-hero-left">
+            <p class="eyebrow">Resumen del día</p>
+            <div class="jefe-hero-counter">
+              <span id="jefeHeroControlados" class="jefe-hero-num">0</span>
+              <span class="jefe-hero-sep">/</span>
+              <span id="jefeHeroTotal" class="jefe-hero-total">0</span>
+            </div>
+            <p class="jefe-hero-label">camiones controlados</p>
+            <div class="jefe-hero-bar-track">
+              <div id="jefeHeroBar" class="jefe-hero-bar-fill" style="width:0%"></div>
+            </div>
+            <p id="jefeHeroSubtitle" class="muted">—</p>
+          </div>
+          <div class="jefe-hero-right">
+            <div id="jefeHeroKpis" class="jefe-hero-kpis"></div>
+          </div>
+        </section>
+
+        <!-- ── Camiones sin controlar ── -->
+        <section id="jefePendingSection" class="panel jefe-pending-section" hidden>
+          <div class="jefe-pending-head">
+            <div class="jefe-pending-head-copy">
+              <p class="eyebrow">Sin revisión</p>
+              <h2>Camiones no controlados</h2>
+            </div>
+            <span id="jefePendingCount" class="jefe-count-badge jefe-count-badge--red">0</span>
+          </div>
+          <div id="jefePendingChips" class="jefe-pending-chips"></div>
+        </section>
+
+        <!-- ── Turnos ── -->
+        <section id="jefeTurnosSection" class="panel jefe-turnos-section" hidden>
+          <div id="jefeTurnosGrid" class="jefe-turnos-grid"></div>
+        </section>
+
+        <!-- ── Observaciones (colapsable) ── -->
+        <section id="jefeObsSection" class="panel jefe-collapsible" hidden>
+          <button class="jefe-collapse-trigger" type="button" aria-expanded="false" aria-controls="jefeObsBody" data-section="obs">
+            <svg class="jefe-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            <div class="jefe-collapse-header-copy">
+              <p class="eyebrow">Hallazgos</p>
+              <h2>Camiones con observaciones</h2>
+            </div>
+            <div class="jefe-collapse-header-right">
+              <span id="jefeObsHint" class="jefe-peak-hint" hidden></span>
+              <span id="jefeObsCount" class="jefe-count-badge jefe-count-badge--orange">0</span>
+            </div>
+          </button>
+          <div class="jefe-collapse-body is-collapsed" id="jefeObsBody">
+            <div class="jefe-collapse-inner">
+              <div id="jefeObsList" class="jefe-obs-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Calidad de controles (colapsable) ── -->
+        <section id="jefeQualitySection" class="panel jefe-collapsible" hidden>
+          <button class="jefe-collapse-trigger" type="button" aria-expanded="false" aria-controls="jefeQualityBody" data-section="quality">
+            <svg class="jefe-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            <div class="jefe-collapse-header-copy">
+              <p class="eyebrow">Detalle</p>
+              <h2>Calidad de controles</h2>
+            </div>
+            <div class="jefe-collapse-header-right">
+              <span id="jefeQualityHint" class="jefe-peak-hint" hidden></span>
+            </div>
+          </button>
+          <div class="jefe-collapse-body is-collapsed" id="jefeQualityBody">
+            <div class="jefe-collapse-inner">
+              <div class="jefe-quality-toolbar">
+                <label class="jefe-toggle-label">
+                  <input id="jefeFilterObs" type="checkbox" class="jefe-toggle-input" />
+                  <span class="jefe-toggle-pill">Solo con observaciones</span>
+                </label>
+              </div>
+              <div class="jefe-quality-table-wrap">
+                <table class="jefe-quality-table">
+                  <thead>
+                    <tr>
+                      <th>Camión</th>
+                      <th>Revisado por</th>
+                      <th>Hora</th>
+                      <th>Tickets verificados</th>
+                      <th>Extras</th>
+                      <th>Observaciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="jefeQualityTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Timeline (colapsable) ── -->
+        <section id="jefeTimelineSection" class="panel jefe-collapsible" hidden>
+          <button class="jefe-collapse-trigger" type="button" aria-expanded="false" aria-controls="jefeTimelineBody" data-section="timeline">
+            <svg class="jefe-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            <div class="jefe-collapse-header-copy">
+              <p class="eyebrow">Frecuencia</p>
+              <h2>Controles por hora del día</h2>
+            </div>
+            <div class="jefe-collapse-header-right">
+              <span id="jefeTimelinePeak" class="jefe-peak-hint"></span>
+            </div>
+          </button>
+          <div class="jefe-collapse-body is-collapsed" id="jefeTimelineBody">
+            <div class="jefe-collapse-inner">
+              <div class="jefe-timeline-wrap">
+                <div id="jefeTimelineChart" class="jefe-timeline-chart" aria-label="Gráfico de controles por hora"></div>
+                <div id="jefeTimelineTooltip" class="jefe-timeline-tooltip" hidden>
+                  <span id="jefeTooltipHour" class="jefe-tooltip-hour"></span>
+                  <span id="jefeTooltipCount" class="jefe-tooltip-count"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Comparativa histórica (colapsable) ── -->
+        <section id="jefeHistoricSection" class="panel jefe-collapsible" hidden>
+          <button class="jefe-collapse-trigger" type="button" aria-expanded="false" aria-controls="jefeHistoricBody" data-section="historic">
+            <svg class="jefe-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            <div class="jefe-collapse-header-copy">
+              <p class="eyebrow">Comparativa</p>
+              <h2>Hoy vs. mismo día semana pasada</h2>
+            </div>
+            <div class="jefe-collapse-header-right">
+              <span id="jefeHistoricHint" class="jefe-peak-hint" hidden></span>
+            </div>
+          </button>
+          <div class="jefe-collapse-body is-collapsed" id="jefeHistoricBody">
+            <div class="jefe-collapse-inner">
+              <div id="jefeHistoricGrid" class="jefe-historic-grid"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <script src="./session.js?v=0.7.3"></script>
+    <script src="./navigation.js?v=0.1.6"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="./floating-menu.js?v=0.3.4"></script>
+    <script src="./jefe.js?v=0.2.4"></script>
+  </body>
+</html>

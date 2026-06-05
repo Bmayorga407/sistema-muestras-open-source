@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ingreso al sistema</title>
+    <link rel="stylesheet" href="./login.css?v=0.5.11" />
+  </head>
+  <body>
+    <div class="login-shell">
+      <section class="login-card">
+        <header class="login-header">
+          <strong class="brand-logo-text">Sistema de Muestras</strong>
+          <p class="eyebrow">Control de operación</p>
+          <h1>Ingreso de usuarios</h1>
+          <p class="muted">Ingresa tu usuario y clave para entrar.</p>
+        </header>
+
+        <form id="loginForm" class="login-form" autocomplete="on">
+          <label class="field">
+            <span>Usuario</span>
+            <input
+              id="loginUsuario"
+              type="text"
+              name="username"
+              autocomplete="username"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+              placeholder="Usuario"
+            />
+          </label>
+
+          <label class="field">
+            <span>Clave</span>
+            <div class="password-field">
+              <input
+                id="loginPassword"
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                required
+                placeholder="Clave"
+              />
+              <button id="loginPasswordToggle" class="password-toggle" type="button" aria-label="Mostrar contraseña">
+                <svg class="icon-eye icon-eye-open" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"></path>
+                  <circle cx="12" cy="12" r="3.2"></circle>
+                </svg>
+                <svg class="icon-eye icon-eye-closed" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 3l18 18"></path>
+                  <path d="M10.7 10.7a3 3 0 0 0 4.2 4.2"></path>
+                  <path d="M2 12s3.5-6 10-6c2.8 0 5 1.1 6.7 2.5"></path>
+                  <path d="M22 12s-3.5 6-10 6c-2.8 0-5-1.1-6.7-2.5"></path>
+                </svg>
+              </button>
+            </div>
+          </label>
+
+          <button id="loginButton" class="primary-button" type="submit">Ingresar</button>
+          <p id="loginStatus" class="muted">Ingresa tus credenciales.</p>
+        </form>
+
+        <div class="guest-divider" aria-hidden="true"><span>o</span></div>
+
+        <button id="guestOpenButton" class="secondary-button" type="button">Entrar como invitado</button>
+
+        <form id="guestForm" class="guest-form" hidden>
+          <label class="field">
+            <span>Sucursal a explorar</span>
+            <select id="guestSucursal" required>
+              <option value="" disabled selected>Cargando sucursales…</option>
+            </select>
+          </label>
+          <div class="guest-actions">
+            <button id="guestCancelButton" class="ghost-button" type="button">Cancelar</button>
+            <button id="guestEnterButton" class="primary-button" type="submit" disabled>Entrar</button>
+          </div>
+          <p id="guestStatus" class="muted">Solo verás el Dashboard. Próximamente más módulos.</p>
+        </form>
+      </section>
+    </div>
+
+    <div id="loginTransition" class="login-transition" hidden aria-hidden="true">
+      <div class="login-transition-panel">
+        <span class="brand-logo-text brand-logo-text--light login-transition-logo">Muestras</span>
+        <span>Abriendo menú…</span>
+      </div>
+    </div>
+
+    <script src="./session.js?v=0.7.3"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="./login.js?v=0.5.12"></script>
+  </body>
+</html>

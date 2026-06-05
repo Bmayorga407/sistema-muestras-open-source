@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pickings</title>
+    <link rel="stylesheet" href="./pickings.css?v=1.1.0" />
+    <link rel="stylesheet" href="./floating-menu.css?v=0.3.1" />
+  </head>
+  <body>
+    <div class="pickings-shell">
+      <header class="pickings-header panel">
+        <div class="brand-row">
+          <strong class="brand-logo-text">Sistema de Muestras</strong>
+          <div class="header-actions">
+            <span id="pickingsUserBadge" class="session-badge" hidden></span>
+            <a href="/menu" class="menu-back-link">Volver al menú</a>
+          </div>
+        </div>
+        <div class="header-main">
+          <p class="eyebrow">Administración</p>
+          <h1>Pickings por sucursal</h1>
+          <p class="muted">Gestiona pickings con búsqueda rápida, filtros compactos, reactivación y carga masiva con vista previa.</p>
+        </div>
+      </header>
+
+      <main id="pickingsMain" class="pickings-content" hidden>
+        <section class="panel workspace-panel">
+          <div class="workspace-head">
+            <div>
+              <p class="eyebrow">Flujo rápido</p>
+              <h2>Gestión práctica</h2>
+              <p class="muted">Separa la administración del alta y encuentra pickings sin recorrer tarjetas eternas.</p>
+            </div>
+            <div class="view-switch" role="tablist" aria-label="Vista del módulo pickings">
+              <button id="pickingsManageTab" class="view-switch-button is-active" type="button" data-view-target="manage" aria-selected="true">Administrar</button>
+              <button id="pickingsCreateTab" class="view-switch-button" type="button" data-view-target="create" aria-selected="false">Crear o editar</button>
+            </div>
+          </div>
+
+          <div class="pickings-stats">
+            <article class="stat-card">
+              <span class="stat-label">Activos</span>
+              <strong id="pickingsStatActive">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Inactivos</span>
+              <strong id="pickingsStatInactive">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Resultados</span>
+              <strong id="pickingsStatVisible">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Ult. actualización</span>
+              <strong id="pickingsStatUpdated">Sin datos</strong>
+            </article>
+          </div>
+        </section>
+
+        <section id="pickingsManagePanel" class="panel manage-panel">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Listado</p>
+              <h2>Administrar pickings</h2>
+            </div>
+            <div class="section-head-actions">
+              <button id="clearPickingsFiltersButton" class="secondary-button" type="button">Limpiar filtros</button>
+              <button id="newPickingShortcutButton" class="primary-button" type="button">Nuevo picking</button>
+            </div>
+          </div>
+
+          <div class="manage-filters">
+            <label class="field field--search">
+              <span>Buscar</span>
+              <input id="pickingsSearchInput" type="search" placeholder="Busca por nombre o sucursal" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span>Sucursal</span>
+              <select id="pickingsFilterSucursal"></select>
+            </label>
+
+            <label class="field">
+              <span>Estado</span>
+              <select id="pickingsFilterStatus">
+                <option value="active">Solo activos</option>
+                <option value="inactive">Solo inactivos</option>
+                <option value="all">Todos</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="manage-meta">
+            <p id="pickingsResultsSummary" class="muted">Sin resultados cargados.</p>
+          </div>
+
+          <div id="pickingsAlphabet" class="pickings-alphabet"></div>
+          <div id="pickingsList" class="pickings-list"></div>
+        </section>
+
+        <section id="pickingsEditorPanel" class="panel editor-panel" hidden>
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Alta y edición</p>
+              <h2 id="pickingEditorTitle">Crear picking</h2>
+            </div>
+          </div>
+
+          <p id="pickingEditorHint" class="muted">Usa el formulario para crear uno rápido o procesa una lista completa con vista previa.</p>
+
+          <form id="pickingForm" class="editor-grid">
+            <label class="field">
+              <span>Sucursal</span>
+              <select id="pickingSucursal" required></select>
+            </label>
+
+            <label class="field">
+              <span>Nombre del picking</span>
+              <input id="pickingNombre" type="text" maxlength="150" placeholder="Ej: Marco Aravena" required />
+            </label>
+
+            <div class="actions editor-actions">
+              <button id="savePickingButton" class="primary-button" type="submit">Guardar picking</button>
+              <button id="savePickingAndContinueButton" class="secondary-button" type="submit" data-save-mode="continue">Guardar y agregar otro</button>
+              <button id="cancelPickingEditButton" class="secondary-button" type="button" hidden>Cancelar edición</button>
+            </div>
+          </form>
+
+          <section class="batch-panel">
+            <div class="section-head section-head--batch">
+              <div>
+                <p class="eyebrow">Carga masiva</p>
+                <h3>Vista previa antes de guardar</h3>
+              </div>
+              <button id="savePickingBatchButton" class="secondary-button" type="button">Procesar carga masiva</button>
+            </div>
+
+            <label class="field">
+              <span>Lista de pickings</span>
+              <textarea
+                id="pickingBatchInput"
+                rows="7"
+                placeholder="Pega varios pickings separados por salto de línea, coma o punto y coma.&#10;Ej:&#10;Mario Lara&#10;Marcos Guzman&#10;Byron Rojas"
+              ></textarea>
+            </label>
+
+            <div id="pickingBatchSummary" class="batch-summary">
+              <article class="empty-state">Pega una lista para ver qué se creará, qué se reactivará y qué se omitirá.</article>
+            </div>
+
+            <div id="pickingBatchPreview" class="batch-preview"></div>
+          </section>
+
+          <p id="pickingStatus" class="muted">Listo para administrar pickings.</p>
+        </section>
+      </main>
+
+      <section id="pickingsBlocked" class="panel blocked-panel" hidden>
+        <h2>Sin acceso</h2>
+        <p class="muted">Solo admin o jefe sucursal pueden gestionar pickings.</p>
+        <a href="/menu" class="menu-back-link">Volver al menú</a>
+      </section>
+    </div>
+
+    <section id="pickingModal" class="pickings-modal" hidden>
+      <div id="pickingModalBackdrop" class="pickings-modal-backdrop"></div>
+      <article class="panel pickings-modal-card" role="dialog" aria-modal="true" aria-labelledby="pickingModalTitle">
+        <p class="eyebrow">Confirmación</p>
+        <h3 id="pickingModalTitle">Confirmar cambio</h3>
+        <p id="pickingModalMessage" class="muted"></p>
+        <div class="actions pickings-modal-actions">
+          <button id="pickingModalCancel" class="secondary-button" type="button">Cancelar</button>
+          <button id="pickingModalConfirm" class="primary-button" type="button">Confirmar</button>
+        </div>
+      </article>
+    </section>
+
+    <script src="./session.js?v=0.7.3"></script>
+    <script src="./navigation.js?v=0.1.6"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="./floating-menu.js?v=0.3.4"></script>
+    <script src="./pickings.js?v=1.1.0"></script>
+  </body>
+</html>

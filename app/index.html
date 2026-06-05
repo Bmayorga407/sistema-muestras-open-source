@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ingreso de muestras</title>
+    <link rel="stylesheet" href="./styles.css?v=0.7.2" />
+    <link rel="stylesheet" href="./styles-v2.css?v=2.0.4" />
+    <link rel="stylesheet" href="./floating-menu.css?v=0.3.1" />
+  </head>
+  <body>
+    <div id="startupOverlay" class="ingreso-startup-overlay" aria-live="polite">
+      <div class="ingreso-startup-card">
+        <div class="ingreso-startup-brand" aria-hidden="true">
+          <span class="brand-logo-text brand-logo-text--light ingreso-startup-logo">Muestras</span>
+          <span class="ingreso-startup-shine"></span>
+        </div>
+        <strong>Ingreso de muestras</strong>
+        <p id="startupOverlayLabel">Cargando datos…</p>
+        <div class="ingreso-startup-progress" aria-hidden="true">
+          <span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tablet-shell">
+      <header class="topbar panel">
+        <div class="hero-header">
+          <div class="hero-top">
+            <div class="brand-slot" aria-label="Marca">
+              <strong class="brand-logo-text">Sistema de Muestras</strong>
+            </div>
+            <div class="hero-shortcuts">
+              <span id="sessionUserBadge" class="session-badge" hidden></span>
+              <a class="menu-back-link" href="/menu">Menú</a>
+            </div>
+          </div>
+          <div class="hero-toolbar">
+            <div class="hero-toolbar-left">
+              <div id="sucursalWrap" class="sucursal-wrap">
+                <select id="sucursal" name="sucursal" class="branch-selector" data-custom-select></select>
+              </div>
+              <div class="date-picker" data-datepicker>
+                <button
+                  id="dashboardDateButton"
+                  class="hero-date-button hero-date-button--compact"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                >
+                  <span class="date-affordance" aria-hidden="true">
+                    <span class="date-icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </span>
+                  </span>
+                  <span id="dashboardDateLabel">Seleccionar fecha</span>
+                </button>
+                <input id="dashboardDate" type="hidden" />
+                <div id="dashboardDatePopover" class="date-popover" hidden>
+                  <div class="calendar-header">
+                    <button id="prevMonthButton" class="calendar-nav" type="button" aria-label="Mes anterior">‹</button>
+                    <div id="calendarTitle" class="calendar-title"></div>
+                    <button id="nextMonthButton" class="calendar-nav" type="button" aria-label="Mes siguiente">›</button>
+                  </div>
+                  <div class="calendar-weekdays">
+                    <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                  </div>
+                  <div id="calendarGrid" class="calendar-grid"></div>
+                  <div class="calendar-footer">
+                    <button id="todayButton" class="calendar-footer-button" type="button">Hoy</button>
+                    <button id="closeCalendarButton" class="calendar-footer-button" type="button">Cerrar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="hero-toolbar-right">
+              <div class="hero-stat-pill hero-stat-pill--today">
+                <span>Hoy</span>
+                <strong id="statHoy">0</strong>
+              </div>
+              <div class="hero-stat-pill hero-stat-pill--tarde">
+                <span>Tarde</span>
+                <strong id="statTarde">0</strong>
+              </div>
+              <div class="hero-stat-pill hero-stat-pill--noche">
+                <span>Noche</span>
+                <strong id="statNoche">0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ── Barra de contexto sticky (C) ── -->
+      <div id="contextBar" class="context-bar" hidden aria-live="polite">
+        <div class="context-bar-inner">
+          <span id="contextTurno" class="context-chip context-chip--turno">Turno —</span>
+          <span class="context-sep" aria-hidden="true">·</span>
+          <span id="contextCamion" class="context-chip context-chip--camion">Camión —</span>
+        </div>
+      </div>
+
+      <main class="content tablet-content">
+
+        <!-- ── Panel de configuración (fecha + stats) ── -->
+        <section class="panel compact config-panel">
+          <p id="preventaGateStatus" class="muted preventa-gate-status">
+            Selecciona una fecha de preventa para continuar.
+          </p>
+        </section>
+
+        <!-- ── Formulario con stepper colapsable (A) ── -->
+        <section class="panel form-panel">
+          <nav id="formStepper" class="form-stepper" aria-label="Progreso del registro">
+            <div class="step-item is-active" data-step="1" role="button" tabindex="0" aria-label="Ir al paso 1: Turno">
+              <span class="step-circle">1</span>
+              <span class="step-label">Turno</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-item" data-step="2" role="button" tabindex="0" aria-label="Ir al paso 2: Camión">
+              <span class="step-circle">2</span>
+              <span class="step-label">Camión</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-item" data-step="3" role="button" tabindex="0" aria-label="Ir al paso 3: Cargas">
+              <span class="step-circle">3</span>
+              <span class="step-label">Cargas</span>
+            </div>
+          </nav>
+
+          <form id="sampleForm" class="form-grid">
+
+            <!-- ── Paso 1: Turno ── -->
+            <section class="form-section" data-step-section="1">
+              <!-- Resumen colapsado -->
+              <div class="section-summary" role="button" tabindex="0" aria-label="Editar turno">
+                <div class="section-summary-left">
+                  <span class="section-summary-check" aria-hidden="true">✓</span>
+                  <div class="section-summary-copy">
+                    <span class="section-summary-step">Paso 1 · Turno</span>
+                    <strong class="section-summary-value section-summary-value--turno" id="stepSummary1">—</strong>
+                  </div>
+                </div>
+                <span class="section-summary-edit">Editar</span>
+              </div>
+              <!-- Cuerpo expandido -->
+              <div class="section-body">
+                <div class="form-section-head">
+                  <p class="form-section-eyebrow">Paso 1</p>
+                  <h3>Selecciona turno</h3>
+                </div>
+                <div class="field">
+                  <div class="turno-choice-grid" role="radiogroup" aria-label="Turno">
+                    <button class="turno-card turno-card--tarde" type="button" data-turno-value="Tarde" aria-pressed="false">
+                      <span class="turno-card-icon" aria-hidden="true">☀️</span>
+                      <span class="turno-card-label">Tarde</span>
+                    </button>
+                    <button class="turno-card turno-card--noche" type="button" data-turno-value="Noche" aria-pressed="false">
+                      <span class="turno-card-icon" aria-hidden="true">🌙</span>
+                      <span class="turno-card-label">Noche</span>
+                    </button>
+                  </div>
+                  <select id="turno" name="turno" required class="native-field-select"></select>
+                </div>
+              </div>
+            </section>
+
+            <!-- ── Paso 2: Camión ── -->
+            <section class="form-section" data-step-section="2">
+              <!-- Resumen colapsado -->
+              <div class="section-summary" role="button" tabindex="0" aria-label="Editar camión">
+                <div class="section-summary-left">
+                  <span class="section-summary-check" aria-hidden="true">✓</span>
+                  <div class="section-summary-copy">
+                    <span class="section-summary-step">Paso 2 · Camión</span>
+                    <strong class="section-summary-value" id="stepSummary2">—</strong>
+                  </div>
+                </div>
+                <span class="section-summary-edit">Editar</span>
+              </div>
+              <div class="section-placeholder">
+                <p class="section-placeholder-step">Paso 2 · Camión</p>
+                <p class="section-placeholder-copy">Selecciona el turno primero.</p>
+              </div>
+              <!-- Cuerpo expandido -->
+              <div class="section-body">
+                <div class="form-section-head">
+                  <p class="form-section-eyebrow">Paso 2</p>
+                  <h3>Selecciona el viaje</h3>
+                  <p class="form-section-subcopy">Viajes programados en preventa para la fecha elegida.</p>
+                </div>
+                <div class="truck-toolbar">
+                  <div class="truck-search-wrap">
+                    <svg class="truck-search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input id="camionSearchInput" class="truck-search-input" type="search" inputmode="numeric" pattern="[0-9]*" enterkeyhint="search" placeholder="Buscar número..." autocomplete="off" />
+                  </div>
+                  <div class="truck-filter-toggle" role="radiogroup" aria-label="Filtrar tipo de camiones">
+                    <button type="button" class="truck-filter-option is-active" data-truck-filter="local" aria-pressed="true">Local</button>
+                    <button type="button" class="truck-filter-option" data-truck-filter="cross" aria-pressed="false">CrossDocking</button>
+                  </div>
+                </div>
+                <div class="truck-groups-shell">
+                  <section id="localTruckGroup" class="truck-group-section" hidden>
+                    <div class="truck-group-head">
+                      <span class="truck-group-title">Local</span>
+                      <span id="localTruckCount" class="truck-group-count">0</span>
+                    </div>
+                    <div id="localTruckList" class="truck-list" aria-live="polite"></div>
+                  </section>
+                  <section id="crossTruckGroup" class="truck-group-section" hidden>
+                    <div class="truck-group-head">
+                      <span class="truck-group-title">CrossDocking</span>
+                      <span id="crossTruckCount" class="truck-group-count">0</span>
+                    </div>
+                    <div id="crossTruckList" class="truck-list" aria-live="polite"></div>
+                  </section>
+                  <p id="truckListEmptyState" class="truck-list-empty" hidden>Sin viajes disponibles para esa búsqueda.</p>
+                </div>
+                <div class="native-contract-fields" hidden aria-hidden="true">
+                  <div id="tipoViajeField" class="field" hidden>
+                    <div class="field-row">
+                      <span>Tipo de viaje</span>
+                    </div>
+                    <div class="segmented-control" role="radiogroup" aria-label="Tipo de viaje">
+                      <button class="segment-button" type="button" data-viaje-value="Primer" aria-pressed="false">Primer viaje</button>
+                      <button class="segment-button" type="button" data-viaje-value="Segundo" aria-pressed="false">Segundo viaje</button>
+                    </div>
+                    <select id="tipoViaje" name="tipoViaje" class="native-field-select"></select>
+                  </div>
+                  <div class="field">
+                    <span>Número de camión</span>
+                    <div class="camion-dual-grid">
+                      <label id="camionLocalField" class="field camion-subfield">
+                        <span>Sucursal local</span>
+                        <select id="camionLocal" data-custom-select></select>
+                      </label>
+                      <label id="camionCrossField" class="field camion-subfield">
+                        <span>CrossDocking</span>
+                        <select id="camionCross" data-custom-select></select>
+                      </label>
+                    </div>
+                    <select id="camion" name="camion" required class="native-field-select"></select>
+                  </div>
+                </div>
+                <div id="selectedTripField" class="field" hidden>
+                  <span>Viaje seleccionado</span>
+                  <div class="readonly-pill trip-selected-pill">
+                    <strong id="selectedTripLabel">Sin viaje seleccionado</strong>
+                  </div>
+                </div>
+                <div id="preventaOriginField" class="field" hidden>
+                  <span>Origen del autocompletado</span>
+                  <div class="readonly-pill preventa-origin-pill">
+                    <strong id="preventaOriginLabel">Sin datos de preventa</strong>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ── Paso 3: Cargas + Errores ── -->
+            <section class="form-section loads-section" data-step-section="3">
+
+              <!-- Resumen colapsado — con acceso rápido a errores -->
+              <div class="section-summary" role="button" tabindex="0" aria-label="Editar cargas">
+                <div class="section-summary-left">
+                  <span class="section-summary-check" aria-hidden="true">✓</span>
+                  <div class="section-summary-copy">
+                    <span class="section-summary-step">Paso 3 · Cargas</span>
+                    <strong class="section-summary-value" id="stepSummary3">—</strong>
+                  </div>
+                </div>
+                <div class="section-summary-actions" onclick="event.stopPropagation()">
+                  <button id="openErrorModalBtnSummary" class="error-quick-btn" type="button" title="Añadir error">
+                    Error
+                  </button>
+                  <span class="section-summary-edit">Editar</span>
+                </div>
+              </div>
+              <div class="section-placeholder">
+                <p class="section-placeholder-step">Paso 3 · Cargas</p>
+                <p class="section-placeholder-copy">Completa los pasos anteriores.</p>
+              </div>
+
+              <!-- Cuerpo expandido -->
+              <div class="section-body">
+                <div class="loads-progress-header">
+                  <div>
+                    <p class="form-section-eyebrow">Paso 3</p>
+                    <h3>Control de cargas</h3>
+                  </div>
+                  <div class="progress-summary-card">
+                    <strong id="loadsProgressFraction" class="progress-fraction">0/0</strong>
+                    <div class="progress-track">
+                      <div id="loadsProgressFill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="tipo-auto-bar">
+                  <span class="tipo-auto-label">Tipo de muestra (automático)</span>
+                  <span id="tipoMuestraInlinePill" class="status-badge status-badge--ok">Total</span>
+                </div>
+
+                <div class="loads-meta" id="loadsMeta" hidden>
+                  <span id="loadsMetaText" class="loads-meta-text">—</span>
+                </div>
+
+                <div id="loadsContainer" class="loads-container"></div>
+
+                <!-- Barra de errores — siempre accesible -->
+                <div class="error-action-bar">
+                  <button id="openErrorModalBtn" class="btn-error-add" type="button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    Añadir error
+                  </button>
+                  <button id="toggleErrorListBtn" class="btn-error-list" type="button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path></svg>
+                    Errores
+                    <span id="errorCountChip" class="error-count-chip">0</span>
+                  </button>
+                </div>
+
+              </div>
+            </section>
+
+            <!-- Campos derivados ocultos (auto-calculados antes del envío) -->
+            <div hidden aria-hidden="true">
+              <button id="addLoadButton" type="button" tabindex="-1">Agregar carga</button>
+              <button id="manageErrorsButton" type="button" tabindex="-1">Errores</button>
+              <div id="errorsInline"><span id="errorsCountBadge"></span></div>
+              <select id="tipoMuestra" name="tipoMuestra">
+                <option value="Total">Total</option>
+                <option value="Parcial">Parcial</option>
+              </select>
+              <select id="detectoErrores" name="detectoErrores">
+                <option value="NO">No</option>
+                <option value="SI">Sí</option>
+              </select>
+              <div class="segmented-control">
+                <button type="button" data-error-value="SI" aria-pressed="false"></button>
+                <button type="button" data-error-value="NO" aria-pressed="false"></button>
+              </div>
+              <button id="tipoMuestraInfoButton" type="button" tabindex="-1"></button>
+              <div class="readonly-pill"><strong id="tipoMuestraDisplay">Total</strong></div>
+              <strong id="stepSummary4"></strong>
+            </div>
+
+            <div class="actions">
+              <button id="saveSampleButton" class="primary" type="submit">Guardar muestra</button>
+              <button class="secondary" type="reset">Limpiar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ── Historial de muestras (E) ── -->
+        <section class="panel recent-panel">
+          <div class="section-head section-head--records">
+            <div>
+              <p class="eyebrow">Últimos registros</p>
+              <h2>Muestras ingresadas</h2>
+            </div>
+            <div class="records-head-meta">
+              <strong id="recordsCount" class="records-count">0 muestras</strong>
+              <span id="saveStatus" class="muted records-status">Sin cambios pendientes</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="records-table">
+              <thead>
+                <tr>
+                  <th class="col-id">ID</th>
+                  <th class="col-fecha">Fecha</th>
+                  <th class="col-turno">Turno</th>
+                  <th class="col-camion">Camión</th>
+                  <th class="col-tickets">Tickets</th>
+                  <th class="col-tipo">Tipo</th>
+                  <th class="col-errores">Errores</th>
+                  <th class="col-acciones" aria-label="Acciones"></th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody">
+                <tr>
+                  <td colspan="8" class="empty-state">
+                    Aún no hay muestras registradas en este prototipo.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ── Modal flotante (confirmaciones) ── -->
+    <div id="floatingModal" class="floating-modal" hidden>
+      <div class="floating-modal-backdrop" data-modal-cancel></div>
+      <div class="floating-modal-card" role="dialog" aria-modal="true" aria-labelledby="floatingModalTitle">
+        <p id="floatingModalEyebrow" class="eyebrow">Atención</p>
+        <h3 id="floatingModalTitle">Confirmar acción</h3>
+        <div id="floatingModalMessage" class="muted floating-modal-copy"></div>
+        <label id="floatingModalReasonField" class="field" hidden>
+          <span>Motivo de la muestra parcial</span>
+          <textarea
+            id="floatingModalReasonInput"
+            rows="3"
+            maxlength="240"
+            placeholder="Escribe el motivo para dejar trazabilidad."
+          ></textarea>
+        </label>
+        <div class="floating-modal-actions">
+          <button id="floatingModalCancel" class="secondary mini-button" type="button">Cancelar</button>
+          <button id="floatingModalConfirm" class="primary mini-button" type="button">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Modal de selección de viaje de preventa ── -->
+    <div id="preventaTripModal" class="floating-modal" hidden>
+      <div class="floating-modal-backdrop" data-preventa-trip-cancel></div>
+      <div class="floating-modal-card floating-modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="preventaTripModalTitle">
+        <p class="eyebrow">Preventa</p>
+        <h3 id="preventaTripModalTitle">Selecciona el viaje</h3>
+        <div id="preventaTripModalMessage" class="muted floating-modal-copy"></div>
+        <div id="preventaTripOptions" class="trip-option-list"></div>
+        <div class="floating-modal-actions single">
+          <button id="preventaTripModalCancel" class="secondary mini-button" type="button">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Modal de gestión de errores ── -->
+    <div id="manageErrorsModal" class="floating-modal" hidden>
+      <div class="floating-modal-backdrop" data-manage-errors-cancel></div>
+      <div class="floating-modal-card floating-modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="manageErrorsModalTitle">
+        <div class="error-modal-header">
+          <div>
+            <p class="eyebrow">Gestión</p>
+            <h3 id="manageErrorsModalTitle">Errores registrados</h3>
+            <p class="muted">Revisa, edita o elimina los errores registrados en este viaje.</p>
+          </div>
+          <button id="manageErrorsModalClose" class="secondary mini-button" type="button">Cerrar</button>
+        </div>
+        <div id="manageErrorsList" class="manage-errors-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Modal de errores — bottom sheet wizard ── -->
+    <div id="errorModal" class="error-modal" hidden>
+      <div class="error-modal-backdrop" data-error-close></div>
+      <div class="error-modal-card" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
+
+        <div class="error-sheet-handle"></div>
+
+        <div class="error-modal-header">
+          <div>
+            <div class="error-step-pills">
+              <span class="error-step-pill is-active" data-step-pill="1">1 · ¿Qué tiene error?</span>
+              <span class="error-step-pill" data-step-pill="2">2 · ¿Dónde está?</span>
+            </div>
+            <h3 id="errorModalTitle">Registrar nuevo error</h3>
+            <p id="errorModalSubtitle" class="muted"></p>
+          </div>
+          <button id="errorModalCloseButton" class="secondary mini-button" type="button">Cerrar</button>
+        </div>
+
+        <!-- Paso 1: ¿Qué tiene error? -->
+        <div class="error-wizard-step" id="errorWizardStep1">
+          <div id="errorPreviewCard" class="error-preview">
+            <div>
+              <span class="muted">Descripción</span>
+              <strong id="errorDescription">Sin código seleccionado</strong>
+            </div>
+            <div class="error-preview-values">
+              <div>
+                <span class="muted">Valor x caja</span>
+                <strong id="errorUnitValue">$0</strong>
+              </div>
+              <div>
+                <span class="muted">Valor del error</span>
+                <strong id="errorTotalValue">$0</strong>
+              </div>
+            </div>
+          </div>
+          <div class="error-wizard-fields">
+            <label class="field">
+              <span class="field-inline-label">
+                <span>Código</span>
+                <button id="errorCodeLookupButton" class="shortcut-link-button" type="button">Buscar código</button>
+              </span>
+              <input id="errorCodeInput" type="text" inputmode="numeric" placeholder="Ej: 128" />
+            </label>
+            <label class="field">
+              <span>Cantidad cajas/unidades</span>
+              <input id="errorBoxesInput" type="text" inputmode="decimal" placeholder="Ej: 1,2" />
+            </label>
+            <div class="field">
+              <span>Tipo de error</span>
+              <div class="segmented-control three-options" role="radiogroup" aria-label="Tipo de error">
+                <button class="segment-button" type="button" data-error-type="Sobrante" aria-pressed="false">Sobrante</button>
+                <button class="segment-button" type="button" data-error-type="Faltante" aria-pressed="false">Faltante</button>
+                <button class="segment-button" type="button" data-error-type="Ticket sin certificar" aria-pressed="false">S/Certificar</button>
+              </div>
+              <select id="errorTypeSelect" class="native-field-select"></select>
+            </div>
+          </div>
+          <div class="error-wizard-footer">
+            <p id="errorWizardStatus" class="save-status"></p>
+            <button id="errorWizardNext" class="primary wizard-primary" type="button">Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- Paso 2: ¿Dónde está? -->
+        <div class="error-wizard-step" id="errorWizardStep2" hidden>
+          <div class="error-wizard-fields">
+            <div class="error-location-row">
+              <label class="field">
+                <span>Carga</span>
+                <select id="errorLoadSelectNew" class="error-location-select" data-custom-select></select>
+              </label>
+              <label class="field">
+                <span>Pallet nº</span>
+                <input id="errorPalletInputNew" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej: 2" />
+              </label>
+            </div>
+            <label class="field picking-field">
+              <span>Picking — inicial del nombre</span>
+              <select id="errorPickingSelect" hidden></select>
+              <div class="picking-filter">
+                <div class="picking-letters-wrap" id="pickingLettersWrap">
+                  <div id="pickingLetters" class="alphabet-list"></div>
+                </div>
+                <div id="pickingNamesGrid" class="picking-names-grid"></div>
+              </div>
+            </label>
+          </div>
+          <div class="error-wizard-footer">
+            <button id="errorWizardBack" class="secondary mini-button" type="button">← Volver</button>
+            <p id="errorModalStatus" class="save-status"></p>
+            <button id="addErrorButton" class="primary wizard-primary" type="button">+ Guardar error</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <script src="./data.js?v=0.6.5"></script>
+    <script src="./session.js?v=0.7.3"></script>
+    <script src="./navigation.js?v=0.1.6"></script>
+    <script src="./floating-menu.js?v=0.3.4"></script>
+    <script src="./productos.js?v=0.6.5"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="./app.js?v=0.8.6"></script>
+  </body>
+</html>

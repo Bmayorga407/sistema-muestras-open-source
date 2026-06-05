@@ -1,0 +1,172 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/auth/login",
+      "destination": "/api/auth-handler?action=login"
+    },
+    {
+      "source": "/api/auth/me",
+      "destination": "/api/auth-handler?action=me"
+    },
+    {
+      "source": "/api/auth/users",
+      "destination": "/api/auth-handler?action=users"
+    },
+    {
+      "source": "/api/auth/change-password",
+      "destination": "/api/auth-handler?action=change-password"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/assets/(.*)",
+      "destination": "/app/assets/$1"
+    },
+    {
+      "source": "/(.*)\\.css",
+      "destination": "/app/$1.css"
+    },
+    {
+      "source": "/(.*)\\.js",
+      "destination": "/app/$1.js"
+    },
+    {
+      "source": "/(.*)\\.png",
+      "destination": "/app/$1.png"
+    },
+    {
+      "source": "/(.*)\\.jpg",
+      "destination": "/app/$1.jpg"
+    },
+    {
+      "source": "/(.*)\\.svg",
+      "destination": "/app/$1.svg"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/app/dashboard.html"
+    },
+    {
+      "source": "/dashboard/",
+      "destination": "/app/dashboard.html"
+    },
+    {
+      "source": "/codigos",
+      "destination": "/app/codigos.html"
+    },
+    {
+      "source": "/codigos/",
+      "destination": "/app/codigos.html"
+    },
+    {
+      "source": "/supervision",
+      "destination": "/app/supervision.html"
+    },
+    {
+      "source": "/supervision/",
+      "destination": "/app/supervision.html"
+    },
+    {
+      "source": "/usuarios",
+      "destination": "/app/users.html"
+    },
+    {
+      "source": "/usuarios/",
+      "destination": "/app/users.html"
+    },
+    {
+      "source": "/camiones",
+      "destination": "/app/camiones.html"
+    },
+    {
+      "source": "/camiones/",
+      "destination": "/app/camiones.html"
+    },
+    {
+      "source": "/sucursales",
+      "destination": "/app/sucursales.html"
+    },
+    {
+      "source": "/sucursales/",
+      "destination": "/app/sucursales.html"
+    },
+    {
+      "source": "/pickings",
+      "destination": "/app/pickings.html"
+    },
+    {
+      "source": "/pickings/",
+      "destination": "/app/pickings.html"
+    },
+    {
+      "source": "/productos",
+      "destination": "/app/productos-admin.html"
+    },
+    {
+      "source": "/productos/",
+      "destination": "/app/productos-admin.html"
+    },
+    {
+      "source": "/preventa-beta",
+      "destination": "/app/preventa-beta.html"
+    },
+    {
+      "source": "/preventa-beta/",
+      "destination": "/app/preventa-beta.html"
+    },
+    {
+      "source": "/control360",
+      "destination": "/app/control360.html"
+    },
+    {
+      "source": "/control360/",
+      "destination": "/app/control360.html"
+    },
+    {
+      "source": "/jefe",
+      "destination": "/app/jefe.html"
+    },
+    {
+      "source": "/jefe/",
+      "destination": "/app/jefe.html"
+    },
+    {
+      "source": "/reportes",
+      "destination": "/app/reportes.html"
+    },
+    {
+      "source": "/reportes/",
+      "destination": "/app/reportes.html"
+    },
+    {
+      "source": "/exportaciones",
+      "destination": "/app/exportaciones.html"
+    },
+    {
+      "source": "/exportaciones/",
+      "destination": "/app/exportaciones.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/app/login.html"
+    },
+    {
+      "source": "/login/",
+      "destination": "/app/login.html"
+    },
+    {
+      "source": "/menu",
+      "destination": "/app/menu.html"
+    },
+    {
+      "source": "/menu/",
+      "destination": "/app/menu.html"
+    },
+    {
+      "source": "/",
+      "destination": "/app/index.html"
+    }
+  ]
+}

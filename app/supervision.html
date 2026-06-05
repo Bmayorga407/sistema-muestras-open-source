@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supervisión de expedición</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="./supervision.css?v=0.4.0" />
+    <link rel="stylesheet" href="./floating-menu.css?v=0.3.1" />
+  </head>
+  <body>
+    <div class="supervision-shell shell">
+
+      <!-- ── Header ── -->
+      <header class="hd card">
+        <div class="hd-left">
+          <strong class="brand-logo-text hd-logo-text">Sistema de Muestras</strong>
+          <div class="hd-divider"></div>
+          <div class="hd-breadcrumb">
+            <span>Expedición</span>
+            <span class="hd-sep">›</span>
+            <strong>Supervisión</strong>
+          </div>
+        </div>
+        <div class="hd-right">
+          <div class="badge-user">
+            <div class="badge-user-dot"></div>
+            <span id="supervisionUserBadge" hidden>Cargando...</span>
+          </div>
+          <a class="btn-back" href="/menu">← Menú</a>
+        </div>
+      </header>
+
+      <!-- supervisionScope kept hidden so JS doesn't error -->
+      <p id="supervisionScope" hidden></p>
+
+      <main id="supervisionMain" hidden>
+
+        <!-- ── Controls ── -->
+        <div class="card controls-panel">
+          <div class="controls-row">
+            <!-- Custom sucursal select -->
+            <div class="field" id="supervisionSucursalWrap">
+              <div class="field-label">Sucursal</div>
+              <div class="cs-trigger" id="csSucursalTrigger" tabindex="0">
+                <span id="csSucursalLabel">Seleccionar...</span>
+                <span class="cs-arrow">▼</span>
+              </div>
+              <div class="cs-dropdown" id="csSucursalDropdown" hidden></div>
+              <select id="supervisionSucursal" hidden></select>
+            </div>
+            <!-- Custom month picker -->
+            <div class="field" id="supervisionMonthlyWrap">
+              <div class="field-label">Mes</div>
+              <div class="mp-trigger" id="csMonthTrigger" tabindex="0">
+                <span class="mp-icon">📅</span>
+                <span id="csMonthLabel">Seleccionar...</span>
+                <span class="cs-arrow">▼</span>
+              </div>
+              <div class="mp-popover" id="csMonthPopover" hidden></div>
+              <input id="supervisionMonthlyDate" type="month" hidden />
+            </div>
+            <button id="supervisionRefreshButton" type="button" class="btn-refresh">↻ Actualizar</button>
+            <p id="supervisionStatus" class="status-text">Listo para consultar.</p>
+          </div>
+        </div>
+
+        <!-- ── No-data ── -->
+        <section id="supervisionNoData" class="card no-data-panel" hidden>
+          <h2>Sin expedicionarios configurados</h2>
+          <p class="muted">No hay usuarios de expedición disponibles para supervisar en la sucursal seleccionada.</p>
+        </section>
+
+        <!-- ── Report ── -->
+        <div id="supervisionReport" hidden>
+
+          <!-- KPI grid -->
+          <div class="kpi-grid">
+            <article class="card kpi-card accent-blue" data-kpi="activos">
+              <div class="kpi-label">Expedicionarios activos</div>
+              <div class="kpi-value" id="summaryActivos">0 / 0</div>
+              <span class="kpi-chip" id="summaryInactivosChip" hidden></span>
+              <div class="kpi-hint" id="summaryActivosHint">Sin actividad en el periodo.</div>
+            </article>
+            <article class="card kpi-card accent-red" data-kpi="muestras">
+              <div class="kpi-label">Muestras registradas</div>
+              <div class="kpi-value" id="summaryMuestras">0</div>
+              <div class="kpi-hint" id="summaryMuestrasHint">Promedio del equipo.</div>
+            </article>
+            <article class="card kpi-card" data-kpi="pctCompletas">
+              <div class="kpi-label">Muestras completas</div>
+              <div class="kpi-value" id="summaryPctCompletas">—</div>
+              <div class="kpi-hint">De los controles fueron completos.</div>
+            </article>
+            <article class="card kpi-card" id="summaryErrorCard" data-kpi="pctErrores">
+              <div class="kpi-label">% con error</div>
+              <div class="kpi-value" id="summaryPctErrores">0%</div>
+              <div class="kpi-hint">Muestras con al menos un hallazgo.</div>
+            </article>
+            <article class="card kpi-card accent-red" data-kpi="valorErrores">
+              <div class="kpi-label">Valor errores detectados</div>
+              <div class="kpi-value" id="summaryValorErrores">$0</div>
+              <div class="kpi-hint" id="summaryValorErroresHint">hallazgos en el período</div>
+            </article>
+          </div>
+
+          <!-- Mid row: rankings + metrics -->
+          <div class="mid-row">
+            <article class="card rankings-panel">
+              <div class="rankings-inner">
+                <div class="section-head">
+                  <div class="eyebrow">Liderazgo</div>
+                  <div class="section-title">Rankings del período</div>
+                </div>
+                <div class="rankings-cols">
+                  <div class="rankings-col" id="rankingsProductividad">
+                    <div class="col-label">Productividad</div>
+                    <div id="topProductividadList" class="leaderboard-list"></div>
+                  </div>
+                  <div class="rankings-col" id="rankingsHallazgos">
+                    <div class="col-label">Hallazgos</div>
+                    <div id="topHallazgosList" class="leaderboard-list"></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article class="card metrics-panel">
+              <div class="metrics-inner">
+                <div class="section-head">
+                  <div class="eyebrow">Equipo</div>
+                  <div class="section-title">Métricas del período</div>
+                </div>
+                <div class="metrics-grid">
+                  <div class="metric-tile">
+                    <div class="metric-tile-label">Turno tarde</div>
+                    <div class="metric-tile-val" id="summaryTarde">0</div>
+                    <div class="metric-tile-sub">muestras</div>
+                  </div>
+                  <div class="metric-tile">
+                    <div class="metric-tile-label">Turno noche</div>
+                    <div class="metric-tile-val" id="summaryNoche">0</div>
+                    <div class="metric-tile-sub">muestras</div>
+                  </div>
+                  <div class="metric-tile">
+                    <div class="metric-tile-label">Cargas registradas</div>
+                    <div class="metric-tile-val" id="summaryCargas">0</div>
+                    <div class="metric-tile-sub" id="summaryCargasHint">viajes en el período</div>
+                  </div>
+                  <div class="metric-tile">
+                    <div class="metric-tile-label">Días activos prom.</div>
+                    <div class="metric-tile-val" id="summaryDiasActivos">—</div>
+                    <div class="metric-tile-sub">por expedicionario</div>
+                  </div>
+                  <div class="metric-tile hl">
+                    <div class="metric-tile-label">Tickets por muestra</div>
+                    <div class="metric-tile-val" id="summaryTicketsPorMuestra">—</div>
+                    <div class="metric-tile-sub">exhaustividad del control</div>
+                  </div>
+                  <div class="metric-tile hl">
+                    <div class="metric-tile-label">Muestras por día</div>
+                    <div class="metric-tile-val" id="summaryMuestrasPorDia">—</div>
+                    <div class="metric-tile-sub">ritmo diario promedio</div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Hourly chart -->
+          <article class="card hourly-panel">
+            <div class="hourly-inner">
+              <div class="hourly-head">
+                <div>
+                  <div class="eyebrow">Distribución temporal</div>
+                  <div class="section-title">Actividad por hora del día</div>
+                </div>
+                <span id="hourlyPeak" class="hourly-peak-badge"></span>
+              </div>
+              <div id="hourlyChart" class="hourly-chart"></div>
+            </div>
+          </article>
+
+          <!-- Table + detail -->
+          <section class="workspace-grid" id="supervisionWorkspace">
+            <article class="card table-card">
+              <div class="table-inner">
+                <div class="section-head">
+                  <div class="eyebrow">Desempeño individual</div>
+                  <div class="section-title">Expedicionarios</div>
+                  <div class="table-hint">Selecciona una fila para ver el detalle individual.</div>
+                </div>
+                <div class="table-wrap">
+                  <table class="team-table">
+                    <thead>
+                      <tr>
+                        <th>Expedicionario</th>
+                        <th>Muestras</th>
+                        <th>Tickets</th>
+                        <th title="Tickets por muestra">T/M</th>
+                        <th>% Error</th>
+                        <th>Valor errores</th>
+                        <th>Días act.</th>
+                        <th>Último registro</th>
+                      </tr>
+                    </thead>
+                    <tbody id="teamTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+
+            <section id="userDetailPanel" class="card detail-panel" hidden>
+              <div class="detail-inner">
+                <div class="detail-header">
+                  <div class="eyebrow">Detalle individual</div>
+                  <div class="detail-name" id="detailUserName">—</div>
+                  <div class="detail-meta" id="detailUserMeta">Selecciona una fila.</div>
+                </div>
+                <div class="detail-kpis">
+                  <div class="dk">
+                    <div class="dk-label">Muestras</div>
+                    <div class="dk-val" id="detailMuestras">0</div>
+                    <div class="dk-vs" id="detailMuestrasVs" hidden></div>
+                  </div>
+                  <div class="dk">
+                    <div class="dk-label">Tickets</div>
+                    <div class="dk-val" id="detailTickets">0</div>
+                    <div class="dk-vs" id="detailTicketsVs" hidden></div>
+                  </div>
+                  <div class="dk">
+                    <div class="dk-label">% con error</div>
+                    <div class="dk-val" id="detailPctErrores">0%</div>
+                    <div class="dk-vs" id="detailPctErroresVs" hidden></div>
+                  </div>
+                  <div class="dk">
+                    <div class="dk-label">Valor errores</div>
+                    <div class="dk-val" id="detailValorErrores">$0</div>
+                    <div class="dk-vs" id="detailValorErroresVs" hidden></div>
+                  </div>
+                </div>
+                <div class="detail-content-grid">
+                  <div class="detail-section">
+                    <h3>Evolución del período</h3>
+                    <div id="detailEvolution" class="detail-evolution-list"></div>
+                  </div>
+                  <div class="detail-section">
+                    <h3>Tipos de error frecuentes</h3>
+                    <div id="detailErrorTypes" class="detail-errortype-list"></div>
+                  </div>
+                </div>
+                <div class="detail-section detail-hourly-section">
+                  <h3>Frecuencia horaria de muestras</h3>
+                  <div id="detailHourlyChart" class="hourly-chart hourly-chart--compact"></div>
+                </div>
+                <div class="detail-section detail-hourly-section">
+                  <h3>Frecuencia horaria de controles 360</h3>
+                  <div id="detailControl360HourlyChart" class="hourly-chart hourly-chart--compact"></div>
+                </div>
+              </div>
+            </section>
+          </section>
+
+        </div><!-- /#supervisionReport -->
+      </main>
+
+      <!-- ── Blocked ── -->
+      <section id="supervisionBlocked" class="card blocked-panel" hidden>
+        <h2>Sin acceso</h2>
+        <p class="muted">Este dashboard es exclusivo para jefes de sucursal y administradores.</p>
+        <a class="primary-link" href="/menu">Volver al menú</a>
+      </section>
+
+    </div><!-- /.shell -->
+
+    <!-- KPI Popover -->
+    <div id="kpiPopoverBackdrop" class="kpi-popover-backdrop" hidden></div>
+    <div id="kpiPopover" class="kpi-popover card" hidden role="dialog" aria-modal="true" aria-labelledby="kpiPopoverTitle">
+      <div class="kpi-popover-header">
+        <p id="kpiPopoverEyebrow" class="eyebrow"></p>
+        <button id="kpiPopoverClose" class="kpi-popover-close" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <h3 id="kpiPopoverTitle"></h3>
+      <p id="kpiPopoverDesc" class="muted"></p>
+      <div id="kpiPopoverFormula" class="kpi-popover-formula" hidden>
+        <span id="kpiPopoverFormulaLabel" class="kpi-popover-formula-label">Detalle</span>
+        <div id="kpiPopoverFormulaText"></div>
+      </div>
+      <div class="kpi-popover-result">
+        <span>Valor actual</span>
+        <strong id="kpiPopoverResult"></strong>
+      </div>
+    </div>
+
+    <!-- Hourly tooltip -->
+    <div id="hourlyTooltip" class="hourly-tooltip" hidden role="tooltip"></div>
+
+    <script src="./session.js?v=0.7.3"></script>
+    <script src="./navigation.js?v=0.1.6"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="./floating-menu.js?v=0.3.4"></script>
+    <script src="./supervision.js?v=0.4.0"></script>
+  </body>
+</html>
